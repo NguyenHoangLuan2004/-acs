@@ -85,66 +85,64 @@ class CategoryProduct extends Controller
     
     public function show_category_home($category_id)
 {
-   // Lấy giá trị sắp xếp từ URL (query parameter 'sort_by')
-        $sort_by = request()->get('sort_by');
+    $sort_by = request()->get('sort_by');
 
-        // Lấy thông tin chi tiết danh mục
-        // Sử dụng first() thay vì get() nếu bạn chỉ muốn lấy 1 bản ghi
-        $category_info = DB::table('tbl_category_product')
-                            ->where('category_id', $category_id)
-                            ->first();
-        $category_name = $category_info ? $category_info->category_name : 'Danh mục không tồn tại';
+    // Lấy tất cả danh mục sản phẩm (cho sidebar hoặc menu)
+    $category_product = DB::table('tbl_category_product')
+        ->where('category_status', '0')
+        ->orderBy('category_id', 'desc')
+        ->get();
 
-        // Lấy tất cả danh mục sản phẩm (cho sidebar hoặc menu)
-        $category_product = DB::table('tbl_category_product')
-            ->where('category_status', '0')
-            ->orderBy('category_id', 'desc')
-            ->get();
+    // Lấy tất cả thương hiệu sản phẩm (cho sidebar hoặc menu)
+    $brand_product = DB::table('tbl_brand_product')
+        ->where('brand_status', '0')
+        ->orderBy('brand_id', 'desc')
+        ->get();
 
-        // Lấy tất cả thương hiệu sản phẩm (cho sidebar hoặc menu)
-        $brand_product = DB::table('tbl_brand_product')
-            ->where('brand_status', '0')
-            ->orderBy('brand_id', 'desc')
-            ->get();
+    // Truy vấn danh sách sản phẩm thuộc danh mục
+    $products_query = DB::table('tbl_product')
+        ->join('tbl_category_product', 'tbl_product.category_id', '=', 'tbl_category_product.category_id')
+        ->where('tbl_product.category_id', $category_id)
+        ->where('tbl_product.product_status', '1');
 
-        // Khởi tạo query builder cho sản phẩm trong danh mục hiện tại
-        $products_query = DB::table('tbl_product')
-                            ->where('product_status', '1') // Đảm bảo sản phẩm đang hoạt động
-                            ->where('category_id', $category_id); // Lọc theo category_id
+    // Áp dụng logic sắp xếp nếu có
+    switch ($sort_by) {
+        case 'tang_dan':
+            $products_query->orderBy('product_price', 'asc');
+            break;
+        case 'giam_dan':
+            $products_query->orderBy('product_price', 'desc');
+            break;
+        case 'kytu_az':
+            $products_query->orderBy('product_name', 'asc');
+            break;
+        case 'kytu_za':
+            $products_query->orderBy('product_name', 'desc');
+            break;
+        default:
+            $products_query->orderBy('product_id', 'desc');
+            break;
+    }
 
-        // Áp dụng logic sắp xếp dựa trên giá trị $sort_by
-        switch ($sort_by) {
-            case 'tang_dan': // Giá tăng dần
-                $products_query->orderBy('product_price', 'asc');
-                break;
-            case 'giam_dan': // Giá giảm dần
-                $products_query->orderBy('product_price', 'desc');
-                break;
-            case 'kytu_az': // Tên A đến Z
-                $products_query->orderBy('product_name', 'asc');
-                break;
-            case 'kytu_za': // Tên Z đến A
-                $products_query->orderBy('product_name', 'desc');
-                break;
-            case 'none': // Không sắp xếp cụ thể, có thể là mặc định hoặc theo ID mới nhất
-            default:
-                $products_query->orderBy('product_id', 'desc'); // Mặc định sắp xếp theo ID mới nhất
-                break;
-        }
+    // Lấy danh sách sản phẩm (collection)
+    $category_by_id = $products_query->get();
 
-        // Lấy dữ liệu sản phẩm đã được lọc và sắp xếp
-        $all_product = $products_query->get();
+    // Lấy tên danh mục
+    $category_info = DB::table('tbl_category_product')
+        ->where('category_id', $category_id)
+        ->select('category_name')
+        ->first();
 
-        // === CHỈ GIỮ LẠI DUY NHẤT DÒNG RETURN NÀY ===
-        return view('pages.category.show_category', [
-            'category_product' => $category_product, // Danh mục cho sidebar
-            'brand_product' => $brand_product,       // Thương hiệu cho sidebar
-            'category_id' => $category_id,           // ID danh mục hiện tại
-            'category_by_id' => $category_by_id,      // Thông tin chi tiết danh mục (đã đổi tên biến để tránh nhầm lẫn)
-            'category_name' => $category_name,       // Tên danh mục hiện tại
-            'current_sort_by'=> $sort_by,           // Giá trị sắp xếp hiện tại (cho sticky dropdown)
-            'all_product' => $all_product,           // DANH SÁCH SẢN PHẨM ĐÃ LỌC VÀ SẮP XẾP
-        ]);
+    $category_name = $category_info ? $category_info->category_name : 'Danh mục không tồn tại';
+
+    return view('pages.category.show_category', [
+        'category_product' => $category_product,
+        'brand_product' => $brand_product,
+        'category_id' => $category_id,
+        'category_by_id' => $category_by_id,
+        'category_name' => $category_name,
+        'current_sort_by' => $sort_by,
+    ]);
 }
 
 }

@@ -85,24 +85,55 @@ class BrandProduct extends Controller
     
         public function show_brand_home($brand_id)
     {
-        $brand_product = DB::table('tbl_brand_product')
-            ->where('brand_status', '0')
-            ->orderBy('brand_id', 'desc')
-            ->get();
-        $brand_by_id = DB::table('tbl_product')
-            ->join('tbl_brand_product', 'tbl_product.brand_id', '=', 'tbl_brand_product.brand_id')
-            ->where('tbl_product.brand_id', $brand_id)
-            ->get();
-        $brand_name = DB::table('tbl_brand_product')
-            ->where('brand_id', $brand_id)
-            ->select('brand_name')
-            ->first(); // Lấy 1 object thay vì Collection    
-        return view('pages.brand.show_brand', [
-            'brand_product' => $brand_product,
-            'brand_id' => $brand_id,
-            'brand_by_id' => $brand_by_id,
-            'brand_name' => $brand_name,
-        ]);
+        $sort_by = request()->get('sort_by');
+
+    // Danh sách tất cả brand để hiển thị sidebar/menu
+    $brand_product = DB::table('tbl_brand_product')
+        ->where('brand_status', '0')
+        ->orderBy('brand_id', 'desc')
+        ->get();
+
+    // Query builder sản phẩm theo brand_id
+    $brand_query = DB::table('tbl_product')
+        ->join('tbl_brand_product', 'tbl_product.brand_id', '=', 'tbl_brand_product.brand_id')
+        ->where('tbl_product.brand_id', $brand_id)
+        ->where('product_status', '1'); // chỉ lấy sản phẩm đang hoạt động
+
+    // Sắp xếp theo lựa chọn
+    switch ($sort_by) {
+        case 'tang_dan':
+            $brand_query->orderBy('product_price', 'asc');
+            break;
+        case 'giam_dan':
+            $brand_query->orderBy('product_price', 'desc');
+            break;
+        case 'kytu_az':
+            $brand_query->orderBy('product_name', 'asc');
+            break;
+        case 'kytu_za':
+            $brand_query->orderBy('product_name', 'desc');
+            break;
+        default:
+            $brand_query->orderBy('product_id', 'desc');
+            break;
+    }
+
+    // Lấy danh sách sản phẩm đã sắp xếp
+    $brand_by_id = $brand_query->get();
+
+    // Lấy tên brand
+    $brand_name = DB::table('tbl_brand_product')
+        ->where('brand_id', $brand_id)
+        ->select('brand_name')
+        ->first();
+
+    return view('pages.brand.show_brand', [
+        'brand_product' => $brand_product,
+        'brand_id' => $brand_id,
+        'brand_by_id' => $brand_by_id,
+        'brand_name' => $brand_name,
+        'current_sort_by' => $sort_by, // Gửi về để giữ lựa chọn dropdown
+    ]);
     }
 
 }

@@ -5,7 +5,7 @@
             <div class="panel-heading">
                 Liệt kê đơn hàng
             </div>
-            <div class="row w3-res-tb">
+            {{-- <div class="row w3-res-tb">
                 <div class="col-sm-5 m-b-xs">
                     <select class="input-sm form-control w-sm inline v-middle">
                         <option value="0">Bulk action</option>
@@ -25,7 +25,7 @@
                         </span>
                     </div>
                 </div>
-            </div>
+            </div> --}}
             <div class="table-responsive">
                 <?php
                 $message = Session::get('message');
@@ -54,7 +54,7 @@
                                 <td><label class="i-checks m-b-none"><input type="checkbox" name="post[]"><i></i></label>
                                 </td>
                                 <td> {{ $order->customer_name }}</td>                                                                                       
-                                <td>{{ $order->order_total }} </td>
+                                <td>{{ number_format($order->order_total, 0, '', '.') }} đ</td>
                                 <td>{{ $order->order_status }}</td>
                                 <td class="text-center">
                                     <a href="{{ URL::to('/view-order/' . $order->order_id) }}" class="text-success" title="Chi tiết" style="display: inline-block; width: 20px; text-align: center; margin-right: 5px;">
@@ -70,7 +70,7 @@
                     </tbody>
                 </table>
             </div>
-            <footer class="panel-footer">
+            {{-- <footer class="panel-footer">
                 <div class="row">
 
                     <div class="col-sm-5 text-center">
@@ -87,7 +87,7 @@
                         </ul>
                     </div>
                 </div>
-            </footer>
+            </footer> --}}
         </div>
     </div>
 @endsection

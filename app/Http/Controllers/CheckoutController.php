@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Gloudemans\Shoppingcart\Facades\Cart; 
 use Illuminate\Support\Facades\Log;
+use Carbon\Carbon;
 
 
 class CheckoutController extends Controller
@@ -99,7 +100,8 @@ class CheckoutController extends Controller
         $order_data['customer_id'] = Session::get('customer_id');
         $order_data['shipping_id'] = $shipping_id;
         $order_data['payment_id'] = $payment_id;
-        $order_data['order_total'] = Cart::total(); // dùng thư viện Cart
+        $order_data['created_at'] = Carbon::now(); // Sử dụng Carbon để lấy thời gian hiện tại
+        $order_data['order_total'] = str_replace(',', '', Cart::total()); // dùng thư viện Cart
         $order_data['order_status'] = 'Đang xử lý';
 
         $order_id = DB::table('tbl_order')->insertGetId($order_data);

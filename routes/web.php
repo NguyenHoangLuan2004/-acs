@@ -18,6 +18,8 @@ Route::post('/Tim-kiem', [HomeController::class, 'search'])->name('search');
 Route::get('/show-user', [HomeController::class, 'show_user'])->name('show_user');
 Route::get('/login-user', [HomeController::class, 'login_user'])->name('login_user');
 route::post('/login-cus', [HomeController::class, 'login_cus'])->name('login_cus');
+Route::get('/history', [HomeController::class, 'history'])->name('history');
+Route::get('/history/{order_id}', [HomeController::class, 'viewOrderHistoryDetail'])->name('view.order.history.detail');
 
 // favorite
 Route::post('/save-favorite', [FavoriteController::class, 'save_favorite'])->name('save_favorite');
@@ -36,6 +38,10 @@ Route::get('/Dashboard', [AdminController::class, 'show_dashboard'])->name('show
 Route::post('/Admin-dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 Route::get('/Logout', [AdminController::class, 'logout']);
 Route::get('/profile', [AdminController::class, 'profile'])->name('profile');
+Route::prefix('admin')->group(function () {
+    Route::get('/order/detail/{order_id}', [AdminController::class, 'showOrderDetail'])->name('admin.order.detail');
+    Route::post('/order/update-status/{order_id}', [AdminController::class, 'updateOrderStatus'])->name('admin.order.update_status');
+});
 
 // Category Product
 Route::get('/Add-category-product', [CategoryProduct::class, 'add_category_product'])->name('add_category_product');

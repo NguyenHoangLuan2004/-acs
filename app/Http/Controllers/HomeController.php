@@ -139,5 +139,74 @@ class HomeController extends Controller
 
     return view('pages.home')->with('all_product', $all_product);
 }
+    protected function AuthCustomerLogin()
+    {
+        $customer_id = Session::get('customer_id');
+        if (empty($customer_id)) {
+            return redirect('/login-user')->with('message', 'Vui lòng đăng nhập để xem thông tin này.')->send();
+        }
+    }
+    public function history(Request $request)
+    {
+        $this->AuthCustomerLogin(); // Kiểm tra đăng nhập khách hàng
+
+        $customer_id = Session::get('customer_id');
+
+        // Lấy danh sách các đơn hàng của khách hàng hiện tại
+        // Join với tbl_customer để lấy tên khách hàng nếu cần
+        $order_history = DB::table('tbl_order')
+                            ->join('tbl_customer', 'tbl_order.customer_id', '=', 'tbl_customer.customer_id')
+                            ->where('tbl_order.customer_id', $customer_id)
+                            ->orderBy('tbl_order.created_at', 'desc') // Sắp xếp theo ngày tạo mới nhất
+                            ->get();
+
+        return view('pages.history.show_history')
+                    ->with('order_history', $order_history);
+    }
+
+    /**
+     * Hiển thị chi tiết của một đơn hàng cụ thể trong lịch sử mua hàng của khách hàng.
+     *
+     * @param Request $request
+     * @param int $order_id ID của đơn hàng cần xem chi tiết.
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\View\View
+     */
+    public function viewOrderHistoryDetail(Request $request, $order_id)
+    {
+        $this->AuthCustomerLogin(); // Kiểm tra đăng nhập khách hàng
+
+        $customer_id = Session::get('customer_id');
+
+        // Lấy thông tin chi tiết đơn hàng, khách hàng, vận chuyển và thanh toán
+        $order_detail = DB::table('tbl_order')
+                            ->join('tbl_customer', 'tbl_order.customer_id', '=', 'tbl_customer.customer_id')
+                            ->join('tbl_shipping', 'tbl_order.shipping_id', '=', 'tbl_shipping.shipping_id')
+                            ->join('tbl_payment', 'tbl_order.payment_id', '=', 'tbl_payment.payment_id')
+                            ->select('tbl_order.*', 'tbl_customer.*', 'tbl_shipping.*', 'tbl_payment.*')
+                            ->where('tbl_order.order_id', $order_id)
+                            ->where('tbl_order.customer_id', $customer_id) // Đảm bảo chỉ xem đơn hàng của chính mình
+                            ->first();
+
+        // Nếu không tìm thấy đơn hàng hoặc đơn hàng không thuộc về khách hàng này
+        if (!$order_detail) {
+            return redirect()->route('history')->with('error', 'Đơn hàng không tồn tại hoặc bạn không có quyền truy cập.');
+        }
+
+        // Lấy chi tiết các sản phẩm trong đơn hàng
+        $order_products = DB::table('tbl_order_details')
+                            ->join('tbl_product', 'tbl_order_details.product_id', '=', 'tbl_product.product_id')
+                            ->where('tbl_order_details.order_id', $order_id)
+                            ->select(
+                                'tbl_order_details.*',
+                                'tbl_product.product_name',
+                                'tbl_product.product_image',
+                                'tbl_product.product_price as product_base_price' // Giá gốc của sản phẩm
+                            )
+                            ->get();
+
+        return view('pages.history.view_order_history_detail')
+                    ->with('order_detail', $order_detail)
+                    ->with('order_products', $order_products);
+    }
 
 }

@@ -1,9 +1,7 @@
 @extends('welcome')
 @section('content')
 <div class="features_items"><!--features_items-->
-    @foreach($category_name as $key => $name)
-        <h2 class="title text-center">{{ $name->category_name }}</h2>
-    @endforeach
+    <h2 class="title text-center">{{ $category_name }}</h2>
      <div class="col-md-4">
             <label for="sort">Sắp xếp theo</label>
                 <form style="margin-bottom: 22px;">

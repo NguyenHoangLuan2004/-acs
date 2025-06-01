@@ -64,5 +64,30 @@ class AdminController extends Controller
 
     return view('admin.profile')->with('admin', $admin);
 }
+public function showOrderDetail($order_id)
+{
+    $order = DB::table('tbl_order')
+                    ->where('order_id', $order_id)
+                    ->first();
+
+    $order_details = DB::table('tbl_order_details')
+                       ->where('order_id', $order_id)
+                       ->get();
+
+    $total_price = 0; // Biến này chứa tổng tiền bạn đã tính toán
+    foreach ($order_details as $detail) {
+        $total_price += $detail->product_base_price * $detail->product_sales_quantity;
+    }
+
+    if (!$order) {
+        return redirect()->back()->with('error', 'Không tìm thấy đơn hàng.');
+    }
+
+    // Truyền biến $total_price vào view VỚI CHÍNH CÁI TÊN total_price
+    return view('admin.order.view_order')
+                 ->with('order', $order)
+                 ->with('order_details', $order_details)
+                 ->with('total_price', $total_price); // <-- Đổi tên biến truyền sang view thành 'total_price'
+}
 
 }

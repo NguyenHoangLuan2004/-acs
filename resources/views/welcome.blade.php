@@ -184,7 +184,7 @@
 											<p>FriendsBook cung cấp hàng ngàn đầu sách hay, đa dạng thể loại, phù hợp mọi lứa tuổi. Giao diện dễ dùng, mua sắm tiện lợi mọi lúc, mọi nơi.</p>
 										</div>
 										<div class="col-sm-6">
-											<img src="{{('Frontend/images/1.png')}}" class="girl img-responsive" alt="" />
+											<img src="{{ asset('Frontend/images/1.png')}}" class="girl img-responsive" alt="" />
 										</div>
 									</div>
 									<div class="item">
@@ -194,7 +194,7 @@
 											<p>Cam kết chất lượng sách, hỗ trợ khách hàng tận tình. Giao hàng toàn quốc, đổi trả linh hoạt, thanh toán an toàn.</p>
 										</div>
 										<div class="col-sm-6">
-											<img src="{{('Frontend/images/2.png')}}" class="girl img-responsive" alt="" />
+											<img src="{{ asset('Frontend/images/2.png')}}" class="girl img-responsive" alt="" />
 										</div>
 									</div>
 
@@ -206,7 +206,7 @@
 											<p>Khuyến mãi hấp dẫn, mã giảm giá thường xuyên. Tham gia cộng đồng yêu sách và nhận nhiều quà tặng thú vị !</p>
 										</div>
 										<div class="col-sm-6">
-											<img src="{{('Frontend/images/4.png')}}" class="girl img-responsive" alt="" />
+											<img src="{{ asset('Frontend/images/4.png')}}" class="girl img-responsive" alt="" />
 										</div>
 									</div>
 								</div>
@@ -284,7 +284,7 @@
 							<div class="video-gallery text-center">
 								<a href="#">
 									<div class="iframe-img">
-										<img src="{{('frontend/images/shipping.png')}}" alt="" />
+										<img src="{{ asset('frontend/images/shipping.png')}}" alt="" />
 									</div>
 								</a>
 								<span>Miễn phí vận chuyển</span>
@@ -296,7 +296,7 @@
 							<div class="video-gallery text-center">
 								<a href="#">
 									<div class="iframe-img">
-										<img src="{{('frontend/images/shipcod.png')}}" alt="" />
+										<img src="{{ asset('frontend/images/shipcod.png')}}" alt="" />
 									</div>
 								</a>
 								<span>Ship COD toàn quốc</span>
@@ -307,7 +307,7 @@
 							<div class="video-gallery text-center">
 								<a href="#">
 									<div class="iframe-img">
-										<img src="{{('frontend/images/doitra.png')}}" alt="" />
+										<img src="{{ asset('frontend/images/doitra.png')}}" alt="" />
 									</div>
 								</a>
 								<span>Miễn phí đổi trả hàng</span>
@@ -317,7 +317,7 @@
 					</div>
 					<div class="col-sm-4">
 						<div class="address">
-							<img src="{{('frontend/images/map.png')}}" alt="" />
+							<img src="{{ asset('frontend/images/map.png')}}" alt="" />
 							<span>ĐC: 123 Xa Lộ Hà Nội, Phường Hiệp Phú, Tp.Thủ Đức, Tp.Hồ Chí Minh</span>
 						</div>
 					</div>
