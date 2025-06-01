@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
+class AdminController extends Controller
+{
+    public function AuthLogin()
+    {
+        $admin_id = session()->get('admin_id');
+        if($admin_id) {
+            return redirect('/Dashboard');
+        } else {
+            return redirect('/Admin')->send();
+        }
+    }
+    public function index()
+    {
+        return view('admin_login');
+    }
+    public function show_dashboard()
+    {
+        $this->AuthLogin();
+        return view('admin.dashboard');
+    }
+    public function dashboard(Request $request)
+{
+    $this->AuthLogin(); // Nếu bạn có hàm này để kiểm tra session, vẫn giữ lại
+
+    $admin_email = $request->admin_email;
+    $admin_password = md5($request->admin_password); // Hash đúng theo DB
+
+    $result = DB::table('tbl_admin')
+        ->where('admin_email', $admin_email)
+        ->where('admin_password', $admin_password)
+        ->first();
+
+    if ($result) {
+        session()->put('admin_id', $result->admin_id);
+        session()->put('admin_name', $result->admin_name);
+        session()->put('admin_email', $result->admin_email);
+        session()->put('admin_phone', $result->admin_phone); // Thêm dòng này nếu bạn cần hiện số điện thoại
+        return redirect('/Dashboard');
+    } else {
+        return redirect('/Admin')->with('message', 'Email hoặc mật khẩu không hợp lệ');
+    }
+}
+
+    public function logout(Request $request)
+    {
+        $this->AuthLogin();
+        session()->forget('admin_name');
+        session()->forget('admin_id');
+        return redirect('/Admin');
+    }   
+    public function profile()
+{
+    $this->AuthLogin(); // nếu bạn có hàm kiểm tra đăng nhập
+
+    $admin_id = Session::get('admin_id');
+    $admin = DB::table('tbl_admin')->where('admin_id', $admin_id)->first();
+
+    return view('admin.profile')->with('admin', $admin);
+}
+
+}
