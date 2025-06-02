@@ -14,7 +14,7 @@
 
         <!-- Login notification -->
         <div class="alert alert-info" role="alert">
-            <i class="fa fa-info-circle me-2"></i> Vui lòng đăng nhập hoặc đăng kí để thanh toán giỏ hàng và xem lại lịch sử mua hàng
+            <i class="fa fa-info-circle me-2"></i> Vui lòng nhập thông tin giao hàng và chọn phương thức thanh toán
         </div>
 
         <!-- Checkout form -->
@@ -79,54 +79,34 @@
                                 <div class="card-header bg-light">
                                     <h5 class="mb-0">Phương thức thanh toán</h5>
                                 </div>
-                                <div class="card-body">
-                                    <div class="form-check mb-4">
-                                        <input class="form-check-input" type="radio" name="payment_option" id="payment1" value="1" required>
-                                        <label class="form-check-label" for="payment1">
-                                            <i class="fa-solid fa-handshake"></i> Thanh toán khi nhận hàng
-                                        </label>
-                                    </div> 
-                                    <form action="{{ url('/momo-payment') }}" method="POST" id="momoForm">
+                                <div action="{{ url('/order_place') }}" class="card-body">
+                                    <form method="POST" id="checkoutForm">
                                         @csrf
-                                        <input type="hidden" name="total_momo" value="{{ $total_after }}">
-                                        <div class="form-check mb-4">
-                                            <input class="form-check-input" type="radio" name="payment_option" id="payment2" value="2">
-                                            <label class="form-check-label" for="payment2">
-                                                <i class="fa fa-money-check-dollar"></i> Thanh toán qua Momo
-                                            </label>
-                                        </div>
+                                        <input type="hidden" name="payment_option" id="payment1" value="1">
+                                        <!-- Nút Thanh toán khi nhận hàng -->
+                                        <button type="submit" class="animated-button" for="payment1" style="margin-bottom: 20px; margin-top: 20px;">
+                                            <svg viewBox="0 0 24 24" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path></svg>
+                                            <span class="text">Thanh toán khi nhận hàng</span>
+                                            <span class="circle"></span>
+                                            <svg viewBox="0 0 24 24" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path></svg>
+                                        </button>
                                     </form>
-                                     {{-- <form action="{{ url('/momo_payment') }}" method="post">
+                                        <!-- Nút Thanh toán bằng Momo -->
+                                    <form action="{{ url('/momo_payment') }}" method="POST">
                                         @csrf
-                                        <input type="hidden" name="total_momo" value="{{ $total_after }}">
-                                        <input class="form-check-input" type="hidden" name="payment_option" id="payment2" value="2">
-                                        <button type="submit" class="btn btn-default check_out" name="payUrl" for="payment2">Thanh toán MOMO</button>
-                                    </form> --}}
-                                    <button type="submit" name="send_order_place" class="btn btn-warning w-100 py-3 mt-3">
-                                        <i class="fa fa-check-circle me-2"></i> Xác nhận đặt hàng
-                                    </button>
+                                        <input type="hidden" name="total_momo" value="{{ $total_after }}" >
+                                        <button type="submit" class="animated-button mt-3" name="payUrl">
+                                            <svg viewBox="0 0 24 24" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path></svg>
+                                            <span class="text">Thanh toán qua Momo</span>
+                                            <span class="circle"></span>
+                                            <svg viewBox="0 0 24 24" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path></svg>
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </form>
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        const payment2Radio = document.getElementById('payment2');
-                        const momoForm = document.getElementById('momoForm');
-
-                        if (payment2Radio && momoForm) {
-                            payment2Radio.addEventListener('change', function() {
-                                // Kiểm tra nếu radio button "Thanh toán qua Momo" được chọn
-                                if (this.checked) {
-                                    // Gửi form momoForm bằng phương thức POST
-                                    // Form sẽ được gửi đến action="{{ url('/momo_payment') }}" với method="POST"
-                                    momoForm.submit();
-                                }
-                            });
-                        }
-                    });
-                </script>
             </div>
         </div>
     </div>

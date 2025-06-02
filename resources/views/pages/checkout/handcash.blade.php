@@ -8,5 +8,8 @@
             <h4 class="text-center">Chúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất</h4>
         </div>
     </div>
+    <a href="{{URL::to('/')}}" class="btn btn-secondary">
+        <i class="fa fa-arrow-left me-1"></i> Tiếp tục mua sắm
+    </a>
 </section>
 @endsection

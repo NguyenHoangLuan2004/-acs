@@ -38,10 +38,6 @@ Route::get('/Dashboard', [AdminController::class, 'show_dashboard'])->name('show
 Route::post('/Admin-dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 Route::get('/Logout', [AdminController::class, 'logout']);
 Route::get('/profile', [AdminController::class, 'profile'])->name('profile');
-Route::prefix('admin')->group(function () {
-    Route::get('/order/detail/{order_id}', [AdminController::class, 'showOrderDetail'])->name('admin.order.detail');
-    Route::post('/order/update-status/{order_id}', [AdminController::class, 'updateOrderStatus'])->name('admin.order.update_status');
-});
 
 // Category Product
 Route::get('/Add-category-product', [CategoryProduct::class, 'add_category_product'])->name('add_category_product');
@@ -78,13 +74,17 @@ Route::post('/save-shipping', [CheckoutController::class, 'save_shipping'])->nam
 Route::get('/logout-checkout', [CheckoutController::class, 'logout'])->name('logout_checkout');
 Route::post('/login-customer', [CheckoutController::class, 'login_customer'])->name('login_customer');
 Route::post('/order-place', [CheckoutController::class, 'order_place'])->name('order_place');
-Route::get('/momo_payment', [CheckoutController::class, 'momo_payment'])->name('momo_payment');
+Route::post('/momo_payment', [CheckoutController::class, 'momo_payment'])->name('momo_payment');
 
 // Order
 Route::get('/Manage-order', [CheckoutController::class, 'manage_order'])->name('manage_order');
 Route::get('/customer-detail/{customer_id}', [CheckoutController::class, 'showCustomerDetail']);
-Route::get('/view-order/{order_id}', [CheckoutController::class, 'view_order'])->name('view_order');
+Route::get('/view-order/{order_id}', [CheckoutController::class, 'view_order'])->name('view.order');
 Route::get('/delete-order/{order_id}', [CheckoutController::class, 'delete_order'])->name('delete_order');
+Route::prefix('admin')->group(function () {
+    Route::get('/order/detail/{order_id}', [CheckoutController::class, 'showOrderDetail'])->name('admin.order.detail');
+    Route::post('/order/update-status/{order_id}', [CheckoutController::class, 'updateOrderStatus'])->name('admin.order.update_status');
+});
 
 // Send mail
 Route::get('/send-mail', [MailController::class, 'send_mail'])->name('send_mail');

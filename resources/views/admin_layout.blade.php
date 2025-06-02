@@ -43,9 +43,9 @@
     <div class="top-nav clearfix">
         <!--search & user info start-->
         <ul class="nav pull-right top-menu">
-            <li>
+            {{-- <li>
                 <input type="text" class="form-control search" placeholder=" Search">
-            </li>
+            </li> --}}
             <!-- user login dropdown start-->
             <li class="dropdown">
                 <a data-toggle="dropdown" class="dropdown-toggle" href="#">
@@ -134,14 +134,13 @@
     <!--main content start-->
     <section id="main-content">
         <section class="wrapper">
-           
-                        @yield('admin_content')
-                    </section>
+            @yield('admin_content')
+        </section>
     <!-- footer -->
     @if(Route::currentRouteName() == 'show_dashboard')  
             <div class="footer">
                 <div class="wthree-copyright">
-                <p>© 2017 Visitors. All rights reserved | Design by <a href="http://w3layouts.com">W3layouts</a></p>
+                <p>© 2025 Visitors. All rights reserved | Design by <a href="http://w3layouts.com">W3layouts</a></p>
                 </div>
             </div>
     @endif
@@ -168,8 +167,7 @@
         jQuery('.small-graph-box .box-close').click(function() {
             jQuery(this).closest('.small-graph-box').fadeOut(200);
             return false;
-        });
-        
+        });    
             //CHARTS
             function gd(year, day, month) {
                 return new Date(year, month - 1, day).getTime();
