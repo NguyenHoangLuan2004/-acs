@@ -13,6 +13,7 @@
                         <span>
                             <input type="checkbox" class="checkbox" id="togglePassword"> 
                             Hiện mật khẩu
+                            <a href="{{ URL::to('/forget-password') }}" style="margin-left: 15px;">Quên mật khẩu?</a>
                         </span>
 
                         <script>

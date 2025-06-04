@@ -18,14 +18,16 @@
     <!-- font-awesome icons -->
     <link rel="stylesheet" href="{{ asset('backend/css/font.css')}}" type="text/css"/>
     <link href="{{ asset('backend/css/font-awesome.css')}}" rel="stylesheet"> 
-    <link rel="stylesheet" href="{{ asset('backend/css/morris.css')}}" type="text/css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" 
+        integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    {{-- <link rel="stylesheet" href="{{ asset('backend/css/morris.css')}}" type="text/css"/> --}}
     <!-- calendar -->
-    <link rel="stylesheet" href="{{ asset('backend/nd/css/monthly.css')}}">
+    {{-- <link rel="stylesheet" href="{{ asset('backend/nd/css/monthly.css')}}" type="text/css"/> --}}
     <!-- //calendar -->
     <!-- //font-awesome icons -->
     <script src="{{ asset('backend/js/jquery2.0.3.min.js')}}"></script>
-    <script src="{{ asset('backend/js/raphael-min.js')}}"></script>
-    <script src="{{ asset('backend/js/morris.js')}}"></script>
+    {{-- <script src="{{ asset('backend/js/raphael-min.js')}}"></script>
+    <script src="{{ asset('backend/js/morris.js')}}"></script> --}}
     </head>
     <body>
     <section id="container">
@@ -69,6 +71,9 @@
             <!-- user login dropdown end -->
         
         </ul>
+        <div class="text-center">
+            <h2 class="mb-4">Chào mừng bạn đến với Admin</h2>
+        </div>
         <!--search & user info end-->
     </div>
     </header>
@@ -156,7 +161,7 @@
     <!--[if lte IE 8]><script language="javascript" type="text/javascript" src="js/flot-chart/excanvas.min.js"></script><![endif]-->
     <script src="{{ asset('backend/js/jquery.scrollTo.js')}}"></script>
     <!-- morris JavaScript -->	
-    <script>
+    {{-- <script>
         $(document).ready(function() {
             //BOX BUTTON SHOW AND CLOSE
         jQuery('.small-graph-box').hover(function() {
@@ -240,7 +245,8 @@
             }
 
             });
-        </script>
+        </script> --}}
+        @stack('scripts')
         <!-- //calendar -->
     </body>
     </html>

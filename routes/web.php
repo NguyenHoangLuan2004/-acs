@@ -34,7 +34,7 @@ Route::get('/Chi-tiet-san-pham/{product_id}', [ProductController::class, 'detail
 
 // Backend
 Route::get('/Admin', [AdminController::class, 'index'])->name('index');
-Route::get('/Dashboard', [AdminController::class, 'show_dashboard'])->name('show_dashboard');
+Route::get('/Dashboard', [AdminController::class, 'show_dashboard'])->name('admin.dashboard.revenue');
 Route::post('/Admin-dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 Route::get('/Logout', [AdminController::class, 'logout']);
 Route::get('/profile', [AdminController::class, 'profile'])->name('profile');
@@ -75,6 +75,8 @@ Route::get('/logout-checkout', [CheckoutController::class, 'logout'])->name('log
 Route::post('/login-customer', [CheckoutController::class, 'login_customer'])->name('login_customer');
 Route::post('/order-place', [CheckoutController::class, 'order_place'])->name('order_place');
 Route::post('/momo_payment', [CheckoutController::class, 'momo_payment'])->name('momo_payment');
+Route::post('/momo_ipn', 'CheckoutController@momoIpn')->name('momo.ipn');
+Route::get('/order_success', 'CheckoutController@orderSuccess')->name('order.success');
 
 // Order
 Route::get('/Manage-order', [CheckoutController::class, 'manage_order'])->name('manage_order');

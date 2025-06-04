@@ -138,26 +138,23 @@ class CheckoutController extends Controller
         // Định nghĩa endpoint của MoMo
         $endpoint = "https://test-payment.momo.vn/v2/gateway/api/create";
 
-        // Thông tin cấu hình MoMo (nên được lưu trong file .env hoặc config)
         $partnerCode = 'MOMOBKUN20180529';
         $accessKey = 'klm05TvNBzhg7h7j';
         $secretKey = 'at67qH6mk8w5Y1nAyMoYKMWACiEi2bsa';
-
-        // Lấy dữ liệu từ request và xác thực/làm sạch
-        // Sử dụng $request->input() để lấy dữ liệu từ cả GET và POST, hoặc $request->post() nếu chỉ muốn POST
-        // Hoặc $request->get() nếu chỉ muốn GET.
-        // Tốt nhất nên dùng $request->validate() để xác thực dữ liệu đầu vào.
-        $orderInfo = $request->input('orderInfo', "Thanh toán qua MoMo"); // Lấy orderInfo từ request, nếu không có thì dùng default
+        $orderInfo = "Thanh toán qua MoMo"; 
         $amount = (int) str_replace(',', '', $request->input('total_momo', 0)); // Lấy total_momo từ request
-        $redirectUrl = $request->input('redirectUrl', "http://laravel-web:8080/webbansach-laravel/public/checkout");
-        $ipnUrl = $request->input('ipnUrl', "http://laravel-web:8080/webbansach-laravel/public/checkout");
-        $extraData = $request->input('extraData', ""); // Lấy extraData từ request
+        $orderId = time() . "";
+        $requestId = time() . "";
+        $redirectUrl = "http://laravel-web:8080/webbansach-laravel/public/checkout";
+        $ipnUrl = "http://laravel-web:8080/webbansach-laravel/public/checkout";
+        // $redirectPath = '/webbansach-laravel/public/order_success';
+        // $ipnPath = '/webbansach-laravel/public/momo_ipn';
 
-        // MoMo yêu cầu orderId là duy nhất cho mỗi giao dịch.
-        $orderId = 'ORDER_' . time() . '_' . uniqid(); 
-        $requestId = time() . rand(1000, 9999);
+        // $redirectUrl = $ngrokPublicUrl . $redirectPath;
+        // $ipnUrl = $ngrokPublicUrl . $ipnPath;
+        $extraData = ""; 
 
-        $requestType = "captureWallet";
+        $requestType = "payWithATM";
 
         // Chuỗi rawHash để ký HMAC SHA256
         $rawHash = "accessKey=" . $accessKey .
@@ -172,7 +169,6 @@ class CheckoutController extends Controller
                    "&requestType=" . $requestType;
 
         // Tạo chữ ký HMAC SHA256
-        Log::info($rawHash); 
         $signature = hash_hmac("sha256", $rawHash, $secretKey);
         // Dữ liệu gửi đi cho MoMo
         $data = array(
@@ -194,18 +190,144 @@ class CheckoutController extends Controller
         // Gửi yêu cầu POST đến MoMo
         $result = $this->execPostRequest($endpoint, json_encode($data));
         $jsonResult = json_decode($result, true);
-        dd($jsonResult); // Dùng dd() để debug kết quả trả về từ MoMo
+        
         // Xử lý kết quả trả về từ MoMo
         if (isset($jsonResult['payUrl'])) {
             return redirect()->to($jsonResult['payUrl']);
         } else {
-            // Xử lý trường hợp có lỗi từ MoMo hoặc không nhận được payUrl
-            // Log lỗi, hiển thị thông báo cho người dùng, v.v.
             Log::error('MoMo payment error: ' . json_encode($jsonResult));
             return back()->withErrors(['momo_error' => 'Không thể tạo yêu cầu thanh toán MoMo. Vui lòng thử lại.']);
         }
     }
 
+    public function momoIpn(Request $request)
+    {
+        $payload = $request->all();
+        Log::info('MoMo IPN (ATM) Received:', $payload);
+
+        // Lấy thông tin cấu hình MoMo (phải khớp với lúc gửi request)
+        $partnerCode = 'MOMOBKUN20180529';
+        $accessKey = 'klm05TvNBzhg7h7j';
+        $secretKey = 'at67qH6mk8w5Y1nAyMoYKMWACiEi2bsa'; // Đảm bảo đúng SecretKey
+
+        // 1. **Xác thực chữ ký của MoMo**
+        // Chuỗi rawHash cho IPN (CẦN KIỂM TRA CHÍNH XÁC VỚI TÀI LIỆU MOBO ATM)
+        // Đây là ví dụ chung, bạn cần điều chỉnh theo đúng tài liệu MoMo ATM.
+        $rawHash = "accessKey=" . $accessKey .
+                   "&amount=" . $payload['amount'] .
+                   "&extraData=" . $payload['extraData'] .
+                   "&message=" . $payload['message'] .
+                   "&orderId=" . $payload['orderId'] .
+                   "&orderInfo=" . $payload['orderInfo'] .
+                   "&partnerCode=" . $partnerCode .
+                   "&payType=" . $payload['payType'] .
+                   "&requestId=" . $payload['requestId'] .
+                   "&responseTime=" . $payload['responseTime'] .
+                   "&resultCode=" . $payload['resultCode'] .
+                   "&transId=" . $payload['transId'];
+        
+        $expectedSignature = hash_hmac('sha256', $rawHash, $secretKey);
+
+        if ($expectedSignature === $payload['signature']) {
+            // Chữ ký hợp lệ, tiếp tục xử lý
+            $orderIdFromMomo = $payload['orderId'];
+            $resultCode = $payload['resultCode'];
+            $transId = $payload['transId']; 
+            $amountPaid = $payload['amount']; // Số tiền thực tế đã thanh toán
+
+            // Tìm đơn hàng trong DB của bạn
+            $order = DB::table('tbl_order')->where('order_id', $orderIdFromMomo)->first();
+
+            if ($order) {
+                if ($resultCode == 0) {
+                    // **Giao dịch thành công**
+                    // Cập nhật trạng thái đơn hàng (đảm bảo không cập nhật lại nếu đã thành công)
+                    if ($order->order_status != 'Đã thanh toán') {
+                        DB::table('tbl_order')
+                            ->where('order_id', $orderIdFromMomo)
+                            ->update([
+                                'order_status' => 'Đã thanh toán',
+                                'payment_status' => 'Đã thanh toán',
+                                'payment_method' => 'ATM MoMo', // Ghi rõ phương thức
+                                'momo_trans_id' => $transId, // Lưu mã giao dịch MoMo
+                                'amount_paid' => $amountPaid, // Lưu số tiền thực tế đã thanh toán
+                                'updated_at' => Carbon::now()
+                            ]);
+                        Log::info('MoMo IPN (ATM): Order ' . $orderIdFromMomo . ' updated to success.');
+
+                        // **Xóa giỏ hàng**
+                        // Cần logic để xóa giỏ hàng của khách hàng cụ thể.
+                        // Nếu bạn có customer_id trong bảng order:
+                        // $customerId = $order->customer_id; 
+                        // Cart::byCustomerId($customerId)->destroy(); // (Nếu thư viện Cart hỗ trợ)
+                        // Hoặc bạn có thể lưu một flag vào session để trang return xóa giỏ hàng:
+                        // Session::put('should_clear_cart', true); 
+                    } else {
+                        Log::info('MoMo IPN (ATM): Order ' . $orderIdFromMomo . ' already marked as paid. Skipping update.');
+                    }
+                } else {
+                    // Giao dịch thất bại hoặc bị hủy
+                    DB::table('tbl_order')
+                        ->where('order_id', $orderIdFromMomo)
+                        ->update([
+                            'order_status' => 'Thanh toán thất bại',
+                            'payment_status' => 'Thanh toán thất bại',
+                            'momo_trans_id' => $transId,
+                            'updated_at' => Carbon::now()
+                        ]);
+                    Log::info('MoMo IPN (ATM): Order ' . $orderIdFromMomo . ' updated to failed. Result code: ' . $resultCode);
+                }
+                // Trả về phản hồi cho MoMo
+                return response()->json(['RspCode' => '00', 'Message' => 'Success']);
+            } else {
+                Log::warning('MoMo IPN (ATM): Order ' . $orderIdFromMomo . ' not found in DB.');
+                return response()->json(['RspCode' => '01', 'Message' => 'Order not found']);
+            }
+        } else {
+            // Chữ ký không hợp lệ
+            Log::error('MoMo IPN (ATM): Invalid signature for Order ' . $payload['orderId']);
+            return response()->json(['RspCode' => '97', 'Message' => 'Invalid signature']);
+        }
+    }
+
+    /**
+     * Xử lý Redirect URL từ MoMo (GET request)
+     */
+    public function orderSuccess(Request $request)
+    {
+        // Log dữ liệu khi người dùng quay lại
+        Log::info('MoMo Redirect (ATM) Hit:', $request->all());
+
+        $orderId = $request->input('orderId'); 
+        $order = null;
+        if ($orderId) {
+            $order = DB::table('tbl_order')->where('order_id', $orderId)->first();
+        }
+
+        if ($order && $order->payment_status == 'Đã thanh toán') { // Dựa vào trạng thái trong DB
+            Session::flash('message', 'Đơn hàng của bạn đã được thanh toán thành công!');
+            // Nếu bạn đã đặt flag để xóa giỏ hàng trong IPN:
+            // if (Session::has('should_clear_cart') && Session::get('should_clear_cart')) {
+            //     Cart::destroy();
+            //     Session::forget('should_clear_cart');
+            // }
+            // Hoặc bạn có thể gọi Cart::destroy() ở đây nếu nó an toàn và không gây lỗi.
+        } elseif ($order && $order->payment_status == 'Thanh toán thất bại') {
+            Session::flash('error', 'Thanh toán đơn hàng thất bại. Vui lòng thử lại!');
+        } else {
+            // Trường hợp này có thể do IPN chưa kịp cập nhật DB hoặc lỗi khác
+            Session::flash('info', 'Đơn hàng của bạn đang chờ xử lý hoặc có lỗi xảy ra. Vui lòng kiểm tra lại trạng thái đơn hàng.');
+        }
+
+        // Load dữ liệu cho view
+        $category_product = DB::table('tbl_category_product')->where('category_status', '0')->orderby('category_id', 'desc')->get();
+        $brand_product = DB::table('tbl_brand_product')->where('brand_status', '0')->orderby('brand_id', 'desc')->get();
+        
+        return view('pages.checkout.handcash') // Hoặc view hiển thị trạng thái đơn hàng
+            ->with('category_product', $category_product)
+            ->with('brand_product', $brand_product)
+            ->with('customer_name', Session::get('customer_name'));
+    }
 
     private function execPostRequest($url, $data)
     {
@@ -228,6 +350,7 @@ class CheckoutController extends Controller
         curl_close($ch);
         return $result;
     }
+
 
     // Admin
 

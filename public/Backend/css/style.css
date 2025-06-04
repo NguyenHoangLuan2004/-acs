@@ -3193,4 +3193,44 @@ img {
     object-fit: cover;
 }
 
-  
+.dashboard-heading {
+    font-size: 21px;
+    color: black;
+    margin-bottom: 8px;
+}
+
+/* Styles for labels in the form */
+.form-label-margin-bottom {
+    margin-bottom: 10px;
+}
+
+/* Styles for the filter button container */
+.filter-button-container {
+    margin-top: 12px;
+    margin-left: 15px; /* Cẩn thận với margin-left cố định, có thể không responsive tốt */
+}
+
+/* Styles for the chart area */
+.chart-area {
+    height: 400px;
+    width: 100%; /* Đảm bảo chiều rộng 100% để responsive */
+}
+
+/* Styles for the "Doanh thu đã chọn" paragraph */
+.selected-revenue-text {
+    margin-bottom: 12px;
+    font-size: 19px;
+    color: black;
+}
+
+/* Styles for the date range paragraph */
+.date-range-text {
+    margin-bottom: 14px;
+    font-size: 19px;
+    color: black;
+}
+
+/* Optional: If you want to refine the button's width within its column */
+.btn-full-width-in-col {
+    width: 100%;
+}
