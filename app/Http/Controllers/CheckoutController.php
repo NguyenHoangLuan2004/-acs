@@ -101,6 +101,7 @@ class CheckoutController extends Controller
         $order_data['shipping_id'] = $shipping_id;
         $order_data['payment_id'] = $payment_id;
         $order_data['created_at'] = Carbon::now(); // Sử dụng Carbon để lấy thời gian hiện tại
+        $order_data['updated_at'] = Carbon::now(); // Cập nhật thời gian hiện tại
         $order_data['order_total'] = str_replace(',', '', Cart::total()); // dùng thư viện Cart
         $order_data['order_status'] = 'Đang xử lý';
 

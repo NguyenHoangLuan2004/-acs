@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Carbon\Carbon;
-use Carbon\CarbonPeriod;
+use Illuminate\Support\Facades\Log;
 
 class AdminController extends Controller
 {
@@ -127,8 +127,7 @@ class AdminController extends Controller
             return $order;
         });
 
-
-        // === DÒNG DD() ĐỂ DEBUG - HÃY BỎ COMMENT NÓ SAU KHI DÁN VÀ LÀM MỚI TRANG ===
+        // DEBUG
         // dd([
         //     'start_date_from_request' => $request->input('start_date'),
         //     'end_date_from_request' => $request->input('end_date'),
@@ -156,29 +155,27 @@ class AdminController extends Controller
     }
     
     public function dashboard(Request $request)
-{
-    $this->AuthLogin(); // Nếu bạn có hàm này để kiểm tra session, vẫn giữ lại
+    {
+        $admin_email = $request->admin_email;
+        $admin_password = md5($request->admin_password); // Hash đúng theo DB
 
-    $admin_email = $request->admin_email;
-    $admin_password = md5($request->admin_password); // Hash đúng theo DB
+        $result = DB::table('tbl_admin')
+            ->where('admin_email', $admin_email)
+            ->where('admin_password', $admin_password)
+            ->first();
 
-    $result = DB::table('tbl_admin')
-        ->where('admin_email', $admin_email)
-        ->where('admin_password', $admin_password)
-        ->first();
-
-    if ($result) {
-        session()->put('admin_id', $result->admin_id);
-        session()->put('admin_name', $result->admin_name);
-        session()->put('admin_email', $result->admin_email);
-        session()->put('admin_phone', $result->admin_phone); // Thêm dòng này nếu bạn cần hiện số điện thoại
-        return redirect('/Dashboard');
-    } else {
-        return redirect('/Admin')->with('message', 'Email hoặc mật khẩu không hợp lệ');
+        if ($result) {
+            session()->put('admin_id', $result->admin_id);
+            session()->put('admin_name', $result->admin_name);
+            session()->put('admin_email', $result->admin_email);
+            session()->put('admin_phone', $result->admin_phone); // Thêm dòng này nếu bạn cần hiện số điện thoại
+            return redirect('/Dashboard');
+        } else {
+            return redirect('/Admin')->with('message', 'Email hoặc mật khẩu không hợp lệ');
+        }
     }
-}
 
-    public function logout(Request $request)
+    public function logout()
     {
         $this->AuthLogin();
         session()->forget('admin_name');

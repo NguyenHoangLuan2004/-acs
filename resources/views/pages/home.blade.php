@@ -32,7 +32,7 @@
         </div>
     <div class="row">
         @foreach($all_product as $key => $product)
-            <div class="col-md-3 col-sm-6 mb-4">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-4">
                 <div class="product-image-wrapper h-100 d-flex flex-column justify-content-between">
                     <div class="single-products">
                         <form action="{{ URL::to('/save-cart') }}" method="POST">

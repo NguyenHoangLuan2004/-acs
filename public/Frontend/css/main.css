@@ -354,6 +354,7 @@ ul.sub-menu {
 .footer-top .container {
   border-bottom: 1px solid #E0E0DA;
   padding-bottom: 20px;
+  margin-top: 40px;
 }
 
 .companyinfo {
@@ -547,7 +548,7 @@ ul.sub-menu {
 
 .footer-bottom {
   background: #D6D6D0;
-  padding-top: 10px;
+  padding-top: 15px;
 }
 
 .footer-bottom p {
@@ -2869,4 +2870,5 @@ tbody tr td {
   height: 220px;
   opacity: 1;
 }
+
 

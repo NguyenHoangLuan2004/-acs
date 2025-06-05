@@ -32,14 +32,28 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
         Session::put('message',null);
     }
 	?>
-
 		<form action="{{URL::to('/Admin-dashboard')}}" method="post">
 			{{ csrf_field() }}			
+
 			<input type="email" class="ggg" name="admin_email" placeholder="E-MAIL" required="">
-			<input type="password" class="ggg" name="admin_password" placeholder="MẬT KHẨU" required="">
-				<div class="clearfix"></div>
-				<input type="submit" value="Đăng nhập" name="login">
+
+			<input type="password" class="ggg" name="admin_password" placeholder="MẬT KHẨU" id="passwordInput" required="">
+
+			<span style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+				<input type="checkbox" id="togglePassword">
+				<label for="togglePassword" style="margin: 0;">Hiện mật khẩu</label>
+			</span>
+
+			<div class="clearfix"></div>
+			<input type="submit" value="Đăng nhập" name="login">
 		</form>
+
+		<script>
+			document.getElementById('togglePassword').addEventListener('change', function () {
+				const passwordField = document.getElementById('passwordInput');
+				passwordField.type = this.checked ? 'text' : 'password';
+			});
+		</script>
     {{--<p>Bạn không có tài khoản?<a href="registration.html">Tạo tài khoản</a></p>--}}
 </div>              
 </div>
