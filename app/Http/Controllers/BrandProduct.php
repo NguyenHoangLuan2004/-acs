@@ -44,14 +44,14 @@ class BrandProduct extends Controller
     public function Unactive_brand_product($brand_product_id)
     {
         $this->AuthLogin();
-        DB::table('tbl_brand_product')->where('brand_id', $brand_product_id)->update(['brand_status' => 0]);
+        DB::table('tbl_brand_product')->where('brand_id', $brand_product_id)->update(['brand_status' => 1]);
         session()->put('message', 'Ẩn nhà xuất bản thành công');
         return redirect()->route('all_brand_product');
     }
     public function Active_brand_product($brand_product_id)
     {
         $this->AuthLogin();
-        DB::table('tbl_brand_product')->where('brand_id', $brand_product_id)->update(['brand_status' => 1]);
+        DB::table('tbl_brand_product')->where('brand_id', $brand_product_id)->update(['brand_status' => 0]);
         session()->put('message', 'Hiện nhà xuất bản thành công');
         return redirect()->route('all_brand_product');
     }

@@ -54,7 +54,7 @@
                                 </td>
                                 <td>{{ $category_pro->category_name }} </td>
                                 <td><span class="text-ellipsis">
-                                        @if ($category_pro->category_status == 1)
+                                        @if ($category_pro->category_status == 0)
                                             <a
                                                 href="{{ URL::to('/unactive-category-product/' . $category_pro->category_id) }}">
                                                 <span class="fa-eye-styling fa fa-eye"></span>
@@ -62,7 +62,7 @@
                                         @else
                                             <a
                                                 href="{{ URL::to('/active-category-product/' . $category_pro->category_id) }}">
-                                                <span class="fa-eye-styling-slash fa fa-eye-slash"></span>
+                                                <span class="fa-eye-styling-slash fa fa-eye-slash "></span>
                                             </a>
                                         @endif
                                     </span></td>

@@ -54,7 +54,7 @@
                                 </td>
                                 <td>{{ $brand_pro->brand_name }} </td>
                                 <td><span class="text-ellipsis">
-                                        @if ($brand_pro->brand_status == 1)
+                                        @if ($brand_pro->brand_status == 0)
                                             <a
                                                 href="{{ URL::to('/unactive-brand-product/' . $brand_pro->brand_id) }}">
                                                 <span class="fa-eye-styling fa fa-eye"></span>

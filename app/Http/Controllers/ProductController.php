@@ -24,23 +24,24 @@ class ProductController extends Controller
         //$manager_category_product = view('admin.add_product')->with('category_product', $category_product);
         return view('admin.add_product')->with('category_product', $category_product)->with('brand_product', $brand_product);
     }
+    
     public function all_product()
-{
-    $this->AuthLogin();
-    $all_product = DB::table('tbl_product')
-        ->join('tbl_category_product', 'tbl_category_product.category_id', '=', 'tbl_product.category_id')
-        ->join('tbl_brand_product', 'tbl_brand_product.brand_id', '=', 'tbl_product.brand_id') 
-        ->select(
-            'tbl_product.*',
-            'tbl_category_product.category_name',
-            'tbl_brand_product.brand_name'
-        )
-        ->orderBy('tbl_product.product_id', 'desc')
-        ->get();
+    {
+        $this->AuthLogin();
+        $all_product = DB::table('tbl_product')
+            ->join('tbl_category_product', 'tbl_category_product.category_id', '=', 'tbl_product.category_id')
+            ->join('tbl_brand_product', 'tbl_brand_product.brand_id', '=', 'tbl_product.brand_id')
+            ->select(
+                'tbl_product.*',
+                'tbl_category_product.category_name',
+                'tbl_brand_product.brand_name'
+            )
+            ->orderBy('tbl_product.product_id', 'desc')
+            ->paginate(10); 
 
-    $manager_product = view('admin.all_product')->with('all_product', $all_product);
-    return view('admin_layout')->with('admin.all_product', $manager_product);
-}
+        $manager_product = view('admin.all_product')->with('all_product', $all_product);
+        return view('admin_layout')->with('admin.all_product', $manager_product);
+    }
 
     public function save_product(Request $request)
     {

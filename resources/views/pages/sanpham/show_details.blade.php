@@ -63,24 +63,24 @@
     </div>
 </div><!--/product-details-->
 
-<div class="category-tab shop-details-tab"><!--category-tab-->
-    <div class="col-sm-12">
+<div class="category-tab shop-details-tab"><div class="col-sm-12">
         <ul class="nav nav-tabs">
             <li class="active"><a href="#details" data-toggle="tab">Thông tin sách</a></li>
             <li><a href="#companyprofile" data-toggle="tab">Giới thiệu sách</a></li>
         </ul>
     </div>
 
-    <div class="tab-content">  <!-- Thông tin sách -->
-        <div class="tab-pane fade in active" id="details">
-            <p>{!!$value->product_content!!}</p>
+    <div class="tab-content">  <div class="tab-pane fade in active" id="details">
+            {{-- Sử dụng nl2br() để chuyển đổi ký tự xuống dòng thành <br> --}}
+            <p>{!! nl2br(e($value->product_content)) !!}</p>
         </div>
-        <div class="tab-pane fade" id="companyprofile"><!-- Giới thiệu sách -->
-            <div class="col-sm-12">
-                <p>{!!$value->product_desc !!}</p>
+        <div class="tab-pane fade" id="companyprofile"><div class="col-sm-12">
+                {{-- Sử dụng nl2br() để chuyển đổi ký tự xuống dòng thành <br> --}}
+                <p>{!! nl2br(e($value->product_desc)) !!}</p>
             </div>
+        </div>
     </div>
-</div><!--/category-tab-->
+</div>
 @endforeach  
 <div class="recommended_items"><!--recommended_items-->
     <h2 class="title text-center">Sản phẩm liên quan</h2>

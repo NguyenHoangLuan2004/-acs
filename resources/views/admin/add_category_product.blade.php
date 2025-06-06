@@ -27,8 +27,8 @@
                         </div>
                             <label for="exampleInputFile">Hiển thị</label>
                                 <select name="category_product_status" class="form-control m-bot15">
-                                    <option value="0">Ẩn</option>
-                                    <option value="1">Hiện</option>
+                                    <option value="0">Hiện</option>
+                                    <option value="1">Ẩn</option>
                                 </select>
                         </div>
                         <button type="submit" name="add_category_product" class="btn btn-info">thêm danh mục</button>

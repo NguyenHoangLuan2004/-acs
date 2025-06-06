@@ -2533,7 +2533,7 @@ h2.title {
   flex-wrap: wrap;
   width: 300px;              
   height: 500px;             
-  flex-direction: column;
+  /* flex-direction: row; */
   justify-content: space-between;
   align-items: center;
   padding: 16px;
@@ -2871,4 +2871,10 @@ tbody tr td {
   opacity: 1;
 }
 
+.row-rtl {
+    direction: rtl;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row-reverse;
+}
 
