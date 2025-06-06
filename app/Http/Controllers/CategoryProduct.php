@@ -44,15 +44,15 @@ class CategoryProduct extends Controller
     public function Unactive_category_product($category_product_id)
     {
         $this->AuthLogin();
-        DB::table('tbl_category_product')->where('category_id', $category_product_id)->update(['category_status' => 1]);
-        session()->put('message', 'Hiện danh mục sản phẩm thành công');
+        DB::table('tbl_category_product')->where('category_id', $category_product_id)->update(['category_status' => 0]);
+        session()->put('message', 'Ẩn danh mục sản phẩm thành công');
         return redirect()->route('all_category_product');
     }
     public function Active_category_product($category_product_id)
     {
         $this->AuthLogin();
-        DB::table('tbl_category_product')->where('category_id', $category_product_id)->update(['category_status' => 0]);
-        session()->put('message', 'Ẩn danh mục sản phẩm thành công');
+        DB::table('tbl_category_product')->where('category_id', $category_product_id)->update(['category_status' => 1]);
+        session()->put('message', 'Hiện danh mục sản phẩm thành công');
         return redirect()->route('all_category_product');
     }
     public function edit_category_product($category_product_id)

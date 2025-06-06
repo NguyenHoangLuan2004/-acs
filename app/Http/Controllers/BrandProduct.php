@@ -35,7 +35,7 @@ class BrandProduct extends Controller
         $data['brand_name'] = $request->brand_product_name;
         $data['brand_desc'] = $request->brand_product_desc;
         $data['brand_status'] = $request->brand_product_status;
-
+        // dd($data);
         DB::table('tbl_brand_product')->insert($data);
 
         session()->put('message', 'Thêm nhà xuất bản thành công');
@@ -44,15 +44,15 @@ class BrandProduct extends Controller
     public function Unactive_brand_product($brand_product_id)
     {
         $this->AuthLogin();
-        DB::table('tbl_brand_product')->where('brand_id', $brand_product_id)->update(['brand_status' => 1]);
-        session()->put('message', 'Hiện nhà xuất bản thành công');
+        DB::table('tbl_brand_product')->where('brand_id', $brand_product_id)->update(['brand_status' => 0]);
+        session()->put('message', 'Ẩn nhà xuất bản thành công');
         return redirect()->route('all_brand_product');
     }
     public function Active_brand_product($brand_product_id)
     {
         $this->AuthLogin();
-        DB::table('tbl_brand_product')->where('brand_id', $brand_product_id)->update(['brand_status' => 0]);
-        session()->put('message', 'Ẩn nhà xuất bản thành công');
+        DB::table('tbl_brand_product')->where('brand_id', $brand_product_id)->update(['brand_status' => 1]);
+        session()->put('message', 'Hiện nhà xuất bản thành công');
         return redirect()->route('all_brand_product');
     }
     public function edit_brand_product($brand_product_id)

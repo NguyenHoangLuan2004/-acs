@@ -53,7 +53,7 @@
     {{-- Card 4: Tổng doanh thu (Tất cả thời gian) --}}
     <div class="col-md-3 market-update-gd">
         <div class="market-update-block clr-block-3">
-            <div class="col-md-3 market-update-right">
+            <div class="col-md-2 market-update-right">
                 <i class="fa fa-usd"></i>
             </div>
             <div class="col-md-9 market-update-left">
@@ -131,11 +131,11 @@
             <table class="table table-striped b-t b-light">
                 <thead>
                     <tr>
-                        <th style="width:20px;">
+                        {{-- <th style="width:20px;">
                             <label class="i-checks m-b-none">
                                 <input type="checkbox"><i></i>
                             </label>
-                        </th>
+                        </th> --}}
                         <th>Mã đơn</th>
                         <th>Tên khách đặt hàng</th>
                         <th>Ngày đặt</th>
@@ -147,7 +147,7 @@
                 <tbody>
                     @forelse($recent_orders ?? [] as $order)
                     <tr>
-                        <td><label class="i-checks m-b-none"><input type="checkbox" name="post[]"><i></i></label></td>
+                        {{-- <td><label class="i-checks m-b-none"><input type="checkbox" name="post[]"><i></i></label></td> --}}
                         <td>#{{ $order->order_id }}</td>
                         <td>{{ $order->customer_name }}</td>
                         {{-- Sử dụng updated_at nếu created_at bị lỗi --}}
@@ -181,30 +181,30 @@
                 </tbody>
             </table>
         </div>
-         <footer class="panel-footer">
-                <div class="row">
-                    <div class="col-sm-5 text-center">
-                        <small class="text-muted inline m-t-sm m-b-sm"></small>
-                    </div>
-                    <div class="col-sm-7 text-right text-center-xs">
-                        <ul class="pagination pagination-sm m-t-none m-b-none">
-                            <li><a href=""><i class="fa fa-chevron-left"></i></a></li>
-                            <li><a href="">1</a></li>
-                            <li><a href="">2</a></li>
-                            <li><a href="">3</a></li>
-                            <li><a href="">4</a></li>
-                            <li><a href=""><i class="fa fa-chevron-right"></i></a></li>
-                        </ul>
-                    </div>
+        <footer class="panel-footer">
+            <div class="row">
+                <div class="col-sm-5 text-center">
+                    <small class="text-muted inline m-t-sm m-b-sm"></small>
                 </div>
-            </footer>
+                <div class="col-sm-7 text-right text-center-xs">
+                    <ul class="pagination pagination-sm m-t-none m-b-none">
+                        <li><a href=""><i class="fa fa-chevron-left"></i></a></li>
+                        <li><a href="">1</a></li>
+                        <li><a href="">2</a></li>
+                        <li><a href="">3</a></li>
+                        <li><a href="">4</a></li>
+                        <li><a href=""><i class="fa fa-chevron-right"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+        </footer>
     </div>
 </div>
 
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -256,8 +256,10 @@
                                 if (value === null || isNaN(value)) return '0 VNĐ';
                                 // Định dạng số tiền thành "10.000 VNĐ"
                                 return value.toLocaleString('vi-VN', {maximumFractionDigits: 0}) + ' VNĐ';
-                            }
+                            },
+                            
                         }
+                        
                     },
                     x: {
                         title: {

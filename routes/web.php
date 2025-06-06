@@ -70,6 +70,7 @@ Route::post('/update-cart', [CartController::class, 'update_cart'])->name('updat
 Route::get('/login-checkout', [CheckoutController::class, 'login_checkout'])->name('login_checkout');
 Route::post('/add-customer', [CheckoutController::class, 'add_customer'])->name('add_customer');
 Route::get('/checkout', [CheckoutController::class, 'checkout'])->name('checkout');
+Route::post('/process-checkout', [CheckoutController::class, 'processCheckout'])->name('process_checkout_order');
 Route::post('/save-shipping', [CheckoutController::class, 'save_shipping'])->name('save_shipping');
 Route::get('/logout-checkout', [CheckoutController::class, 'logout'])->name('logout_checkout');
 Route::post('/login-customer', [CheckoutController::class, 'login_customer'])->name('login_customer');

@@ -340,5 +340,6 @@
 	<script src="{{ asset('Frontend/js/price-range.js')}}"></script>
     <script src="{{ asset('Frontend/js/jquery.prettyPhoto.js')}}"></script>
     <script src="{{ asset('Frontend/js/main.js')}}"></script>
+	@stack('scripts')
 </body>
 </html>

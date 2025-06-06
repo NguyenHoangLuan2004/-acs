@@ -45,7 +45,6 @@
                             <th>Tên danh mục</th>
                             <th>Hiển thị</th>
                             <th style="text-align: center;">Chỉnh sửa</th>
-                            <th style="width:30px;"></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -55,7 +54,7 @@
                                 </td>
                                 <td>{{ $category_pro->category_name }} </td>
                                 <td><span class="text-ellipsis">
-                                        @if ($category_pro->category_status == 0)
+                                        @if ($category_pro->category_status == 1)
                                             <a
                                                 href="{{ URL::to('/unactive-category-product/' . $category_pro->category_id) }}">
                                                 <span class="fa-eye-styling fa fa-eye"></span>

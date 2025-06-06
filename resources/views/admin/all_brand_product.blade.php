@@ -45,7 +45,6 @@
                             <th>Tên nhà xuất bản</th>
                             <th>Hiển thị</th>
                             <th style="text-align: center;">Chỉnh sửa</th>
-                            <th style="width:30px;"></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -55,7 +54,7 @@
                                 </td>
                                 <td>{{ $brand_pro->brand_name }} </td>
                                 <td><span class="text-ellipsis">
-                                        @if ($brand_pro->brand_status == 0)
+                                        @if ($brand_pro->brand_status == 1)
                                             <a
                                                 href="{{ URL::to('/unactive-brand-product/' . $brand_pro->brand_id) }}">
                                                 <span class="fa-eye-styling fa fa-eye"></span>

@@ -50,8 +50,39 @@ class CheckoutController extends Controller
         $brand_product = DB::table('tbl_brand_product')->where('brand_status', '0')->orderby('brand_id', 'desc')->get();
         $total_after = (int) str_replace(',', '', Cart::total());
         // return view('pages.checkout.show_checkout')->with('category_product', $category_product);
+        
         return view('pages.checkout.show_checkout', compact('total_after'))->with('category_product', $category_product)->with('brand_product', $brand_product)->with('customer_name', Session::get('customer_name'));
     }
+
+    public function processCheckout(Request $request)
+{
+    // Validate dữ liệu đầu vào
+    $request->validate([
+        'shipping_name'          => 'required|string|max:255',
+        'shipping_email'         => 'required|email|max:255',
+        'shipping_phone'         => 'required|string|max:20',
+        'shipping_address_detail'=> 'required|string|max:255',
+        'shipping_address'       => 'required|string|max:500', // Địa chỉ gộp (ẩn)
+        'shipping_provinces'     => 'required|string|max:100', // Tỉnh/Thành phố (ẩn)
+    ], [
+        'shipping_address.required'    => 'Vui lòng chọn đầy đủ Phường/Xã, Quận/Huyện và nhập địa chỉ.',
+        'shipping_provinces.required'  => 'Vui lòng chọn Tỉnh/Thành phố.',
+    ]);
+
+    // Lưu dữ liệu vào bảng tbl_shipping
+    DB::table('tbl_shipping')->insert([
+        'shipping_name'       => $request->shipping_name,
+        'shipping_email'      => $request->shipping_email,
+        'shipping_phone'      => $request->shipping_phone,
+        'shipping_address'    => $request->shipping_address,      
+        'shipping_provinces'  => $request->shipping_provinces,    
+        'shipping_notes'      => $request->shipping_notes,
+        'created_at'          => now(),
+        'updated_at'          => now(),
+    ]);
+
+    return redirect()->back()->with('success', 'Thông tin giao hàng đã được lưu thành công!');
+}
 
 
     public function logout()
@@ -85,7 +116,6 @@ class CheckoutController extends Controller
         $data['shipping_address'] = $request->shipping_address;
         $data['shipping_provinces'] = $request->shipping_provinces;
         $data['shipping_notes'] = $request->shipping_notes;
-
         $shipping_id = DB::table('tbl_shipping')->insertGetId($data);
         Session::put('shipping_id', $shipping_id);
 
