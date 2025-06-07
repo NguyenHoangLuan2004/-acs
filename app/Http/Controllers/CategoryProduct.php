@@ -87,25 +87,23 @@ class CategoryProduct extends Controller
 {
     $sort_by = request()->get('sort_by');
 
-    // Lấy tất cả danh mục sản phẩm (cho sidebar hoặc menu)
     $category_product = DB::table('tbl_category_product')
         ->where('category_status', '0')
         ->orderBy('category_id', 'desc')
         ->get();
 
-    // Lấy tất cả thương hiệu sản phẩm (cho sidebar hoặc menu)
     $brand_product = DB::table('tbl_brand_product')
         ->where('brand_status', '0')
         ->orderBy('brand_id', 'desc')
         ->get();
 
-    // Truy vấn danh sách sản phẩm thuộc danh mục
+    
     $products_query = DB::table('tbl_product')
         ->join('tbl_category_product', 'tbl_product.category_id', '=', 'tbl_category_product.category_id')
         ->where('tbl_product.category_id', $category_id)
         ->where('tbl_product.product_status', '1');
 
-    // Áp dụng logic sắp xếp nếu có
+    
     switch ($sort_by) {
         case 'tang_dan':
             $products_query->orderBy('product_price', 'asc');
@@ -124,10 +122,10 @@ class CategoryProduct extends Controller
             break;
     }
 
-    // Lấy danh sách sản phẩm (collection)
+   
     $category_by_id = $products_query->get();
 
-    // Lấy tên danh mục
+    
     $category_info = DB::table('tbl_category_product')
         ->where('category_id', $category_id)
         ->select('category_name')

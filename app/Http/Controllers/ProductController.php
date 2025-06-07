@@ -21,7 +21,7 @@ class ProductController extends Controller
         $this->AuthLogin();
         $category_product = DB::table('tbl_category_product')->orderby('category_id', 'desc')->get();
         $brand_product = DB::table('tbl_brand_product')->orderby('brand_id', 'desc')->get();
-        //$manager_category_product = view('admin.add_product')->with('category_product', $category_product);
+        
         return view('admin.add_product')->with('category_product', $category_product)->with('brand_product', $brand_product);
     }
     

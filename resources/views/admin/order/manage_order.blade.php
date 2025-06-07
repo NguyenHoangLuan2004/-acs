@@ -37,11 +37,7 @@
                 <table class="table table-striped b-t b-light">
                     <thead>
                         <tr>
-                            {{-- <th style="width:20px;">
-                                <label class="i-checks m-b-none">
-                                    <input type="checkbox"><i></i>
-                                </label>
-                            </th> --}}
+                           
                             <th>Tên khách đặt hàng</th>
                             <th>Tổng tiền</th>
                             <th>Trạng thái</th>
@@ -51,7 +47,7 @@
                     <tbody>
                         @foreach ($all_order as $key => $order)
                             <tr>
-                                {{-- <td><label class="i-checks m-b-none"><input type="checkbox" name="post[]"><i></i></label> --}}
+                                
                                 </td>
                                 <td> {{ $order->customer_name }}</td>                                                                                       
                                 <td>{{ number_format($order->order_total, 0, '', '.') }} đ</td>

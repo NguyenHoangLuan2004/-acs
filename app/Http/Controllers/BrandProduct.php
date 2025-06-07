@@ -87,19 +87,19 @@ class BrandProduct extends Controller
     {
         $sort_by = request()->get('sort_by');
 
-    // Danh sách tất cả brand để hiển thị sidebar/menu
+    
     $brand_product = DB::table('tbl_brand_product')
         ->where('brand_status', '0')
         ->orderBy('brand_id', 'desc')
         ->get();
 
-    // Query builder sản phẩm theo brand_id
+    
     $brand_query = DB::table('tbl_product')
         ->join('tbl_brand_product', 'tbl_product.brand_id', '=', 'tbl_brand_product.brand_id')
         ->where('tbl_product.brand_id', $brand_id)
-        ->where('product_status', '1'); // chỉ lấy sản phẩm đang hoạt động
+        ->where('product_status', '1'); 
 
-    // Sắp xếp theo lựa chọn
+   
     switch ($sort_by) {
         case 'tang_dan':
             $brand_query->orderBy('product_price', 'asc');
@@ -118,10 +118,10 @@ class BrandProduct extends Controller
             break;
     }
 
-    // Lấy danh sách sản phẩm đã sắp xếp
+   
     $brand_by_id = $brand_query->get();
 
-    // Lấy tên brand
+    
     $brand_name = DB::table('tbl_brand_product')
         ->where('brand_id', $brand_id)
         ->select('brand_name')
@@ -132,7 +132,7 @@ class BrandProduct extends Controller
         'brand_id' => $brand_id,
         'brand_by_id' => $brand_by_id,
         'brand_name' => $brand_name,
-        'current_sort_by' => $sort_by, // Gửi về để giữ lựa chọn dropdown
+        'current_sort_by' => $sort_by,
     ]);
     }
 

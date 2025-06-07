@@ -15,7 +15,7 @@ class FavoriteController extends Controller
         $category_product = DB::table('tbl_category_product')->where('category_status', '0')->orderby('category_id', 'desc')->get();
         $brand_product = DB::table('tbl_brand_product')->where('brand_status', '0')->orderby('brand_id', 'desc')->get();
         $product_info = DB::table('tbl_product')->where('product_id', $productId)->first();
-        // Cart::add('293ad', 'Product 1', 1, 9.99, 550);
+       
         $data['id'] = $product_info->product_id;
         $data['qty'] = $quantity;
         $data['name'] = $product_info->product_name;
@@ -23,9 +23,9 @@ class FavoriteController extends Controller
         $data['weight'] = '123';
         $data['options']['image'] = $product_info->product_image;
         Cart::add($data); 
-        // Cart::destroy(); // Clear the cart before adding new items
+        
         return Redirect::to('/show-favorite');
-        // return view('pages.cart.show_cart')->with('category_product', $category_product);
+        
     }
 
     public function show_favorite(Request $request){
@@ -35,7 +35,7 @@ class FavoriteController extends Controller
     }
     
     public function delete_favorite($rowId){
-        Cart::update($rowId, 0); // Set the quantity to 0 to remove the item from the cart
+        Cart::update($rowId, 0); 
         return Redirect::to('/show-favorite');
     }
 

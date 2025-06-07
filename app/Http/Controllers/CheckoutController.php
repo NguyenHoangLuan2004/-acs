@@ -37,7 +37,7 @@ class CheckoutController extends Controller
         $data['customer_email'] = $request->customer_email;
         $data['customer_password'] = md5($request->customer_password);
         $data['customer_phone'] = $request->customer_phone;   
-        $data['customer_birthday'] = $request->customer_birthday;  
+        $data['customer_birthday'] = $request->customer_birthday; 
         $customer_id = DB::table('tbl_customer')->insertGetId($data);
         session()->put('customer_id', $customer_id);
         session()->put('customer_name', $request->customer_name);
@@ -49,8 +49,7 @@ class CheckoutController extends Controller
         $category_product = DB::table('tbl_category_product')->where('category_status', '0')->orderby('category_id', 'desc')->get();
         $brand_product = DB::table('tbl_brand_product')->where('brand_status', '0')->orderby('brand_id', 'desc')->get();
         $total_after = (int) str_replace(',', '', Cart::total());
-        // return view('pages.checkout.show_checkout')->with('category_product', $category_product);
-        
+       
         return view('pages.checkout.show_checkout', compact('total_after'))->with('category_product', $category_product)->with('brand_product', $brand_product)->with('customer_name', Session::get('customer_name'));
     }
 
@@ -62,14 +61,14 @@ class CheckoutController extends Controller
         'shipping_email'         => 'required|email|max:255',
         'shipping_phone'         => 'required|string|max:20',
         'shipping_address_detail'=> 'required|string|max:255',
-        'shipping_address'       => 'required|string|max:500', // Địa chỉ gộp (ẩn)
-        'shipping_provinces'     => 'required|string|max:100', // Tỉnh/Thành phố (ẩn)
+        'shipping_address'       => 'required|string|max:500', 
+        'shipping_provinces'     => 'required|string|max:100', 
     ], [
         'shipping_address.required'    => 'Vui lòng chọn đầy đủ Phường/Xã, Quận/Huyện và nhập địa chỉ.',
         'shipping_provinces.required'  => 'Vui lòng chọn Tỉnh/Thành phố.',
     ]);
 
-    // Lưu dữ liệu vào bảng tbl_shipping
+   
     DB::table('tbl_shipping')->insert([
         'shipping_name'       => $request->shipping_name,
         'shipping_email'      => $request->shipping_email,
@@ -95,11 +94,11 @@ class CheckoutController extends Controller
     public function login_customer(Request $request)
     {
         $email = $request->customer_email;   
-        $password = md5($request->customer_password); // Hash the password using md5
+        $password = md5($request->customer_password); 
         $result = DB::table('tbl_customer')->where('customer_email', $email)->where('customer_password', $password)->first();
         if ($result) {
             Session::put('customer_id', $result->customer_id);       
-            return redirect('/checkout'); // Redirect to the homepage after successful login
+            return redirect('/checkout'); 
         } else {
             return redirect('/login-checkout');
         }
@@ -108,7 +107,7 @@ class CheckoutController extends Controller
 
     public function order_place(Request $request)
     {
-       // 1. Lưu thông tin shipping vào tbl_shipping
+       
         $data = array();
         $data['shipping_name'] = $request->shipping_name;
         $data['shipping_email'] = $request->shipping_email;
@@ -119,7 +118,6 @@ class CheckoutController extends Controller
         $shipping_id = DB::table('tbl_shipping')->insertGetId($data);
         Session::put('shipping_id', $shipping_id);
 
-        // 2. Sau đó xử lý tiếp thanh toán & đơn hàng
         Log::info('Giá trị payment_option từ request:', ['payment_option' => $request->payment_option]);
         $payment_data = array();
         $payment_data['payment_method'] = $request->payment_option;
@@ -130,14 +128,14 @@ class CheckoutController extends Controller
         $order_data['customer_id'] = Session::get('customer_id');
         $order_data['shipping_id'] = $shipping_id;
         $order_data['payment_id'] = $payment_id;
-        $order_data['created_at'] = Carbon::now(); // Sử dụng Carbon để lấy thời gian hiện tại
-        $order_data['updated_at'] = Carbon::now(); // Cập nhật thời gian hiện tại
-        $order_data['order_total'] = str_replace(',', '', Cart::total()); // dùng thư viện Cart
+        $order_data['created_at'] = Carbon::now();
+        $order_data['updated_at'] = Carbon::now();
+        $order_data['order_total'] = str_replace(',', '', Cart::total()); 
         $order_data['order_status'] = 'Đang xử lý';
 
         $order_id = DB::table('tbl_order')->insertGetId($order_data);
 
-        // 3. Lưu chi tiết giỏ hàng
+       
         $content = Cart::content();
         foreach($content as $v_content){
             $order_d_data = array();
@@ -149,7 +147,7 @@ class CheckoutController extends Controller
             DB::table('tbl_order_details')->insert($order_d_data);
         }
         if ($request->payment_option == 1) {
-            cart::destroy(); // Xóa giỏ hàng sau khi đặt hàng thành công
+            cart::destroy(); 
             $category_product = DB::table('tbl_category_product')->where('category_status', '0')->orderby('category_id', 'desc')->get();
             $brand_product = DB::table('tbl_brand_product')->where('brand_status', '0')->orderby('brand_id', 'desc')->get();
             return view('pages.checkout.handcash')->with('category_product', $category_product)->with('brand_product', $brand_product)->with('customer_name', Session::get('customer_name'));
@@ -158,12 +156,7 @@ class CheckoutController extends Controller
         return redirect('/momo_payment')->with('total_momo', str_replace(',', '', Cart::total()));
         }
     }
-    /**
-     * Xử lý thanh toán qua MoMo.
-     * 
-     * @param Request $request
-     * @return \Illuminate\Http\RedirectResponse
-     */
+    
     public function momo_payment(Request $request)
     {
         // Định nghĩa endpoint của MoMo
@@ -173,21 +166,16 @@ class CheckoutController extends Controller
         $accessKey = 'klm05TvNBzhg7h7j';
         $secretKey = 'at67qH6mk8w5Y1nAyMoYKMWACiEi2bsa';
         $orderInfo = "Thanh toán qua MoMo"; 
-        $amount = (int) str_replace(',', '', $request->input('total_momo', 0)); // Lấy total_momo từ request
+        $amount = (int) str_replace(',', '', $request->input('total_momo', 0));
         $orderId = time() . "";
         $requestId = time() . "";
         $redirectUrl = "http://laravel-web:8080/webbansach-laravel/public/checkout";
         $ipnUrl = "http://laravel-web:8080/webbansach-laravel/public/checkout";
-        // $redirectPath = '/webbansach-laravel/public/order_success';
-        // $ipnPath = '/webbansach-laravel/public/momo_ipn';
-
-        // $redirectUrl = $ngrokPublicUrl . $redirectPath;
-        // $ipnUrl = $ngrokPublicUrl . $ipnPath;
+       
         $extraData = ""; 
 
         $requestType = "payWithATM";
 
-        // Chuỗi rawHash để ký HMAC SHA256
         $rawHash = "accessKey=" . $accessKey .
                    "&amount=" . $amount .
                    "&extraData=" . $extraData .
@@ -199,13 +187,13 @@ class CheckoutController extends Controller
                    "&requestId=" . $requestId .
                    "&requestType=" . $requestType;
 
-        // Tạo chữ ký HMAC SHA256
+        
         $signature = hash_hmac("sha256", $rawHash, $secretKey);
-        // Dữ liệu gửi đi cho MoMo
+        
         $data = array(
             'partnerCode' => $partnerCode,
-            'partnerName' => "Test", // Tên đối tác hiển thị trên MoMo
-            "storeId" => "MomoTestStore", // ID cửa hàng của bạn trên MoMo
+            'partnerName' => "Test", 
+            "storeId" => "MomoTestStore", 
             'requestId' => $requestId,
             'amount' => $amount,
             'orderId' => $orderId,
@@ -218,11 +206,11 @@ class CheckoutController extends Controller
             'signature' => $signature
         );
 
-        // Gửi yêu cầu POST đến MoMo
+        
         $result = $this->execPostRequest($endpoint, json_encode($data));
         $jsonResult = json_decode($result, true);
         
-        // Xử lý kết quả trả về từ MoMo
+        
         if (isset($jsonResult['payUrl'])) {
             return redirect()->to($jsonResult['payUrl']);
         } else {
@@ -236,14 +224,10 @@ class CheckoutController extends Controller
         $payload = $request->all();
         Log::info('MoMo IPN (ATM) Received:', $payload);
 
-        // Lấy thông tin cấu hình MoMo (phải khớp với lúc gửi request)
         $partnerCode = 'MOMOBKUN20180529';
         $accessKey = 'klm05TvNBzhg7h7j';
-        $secretKey = 'at67qH6mk8w5Y1nAyMoYKMWACiEi2bsa'; // Đảm bảo đúng SecretKey
+        $secretKey = 'at67qH6mk8w5Y1nAyMoYKMWACiEi2bsa'; 
 
-        // 1. **Xác thực chữ ký của MoMo**
-        // Chuỗi rawHash cho IPN (CẦN KIỂM TRA CHÍNH XÁC VỚI TÀI LIỆU MOBO ATM)
-        // Đây là ví dụ chung, bạn cần điều chỉnh theo đúng tài liệu MoMo ATM.
         $rawHash = "accessKey=" . $accessKey .
                    "&amount=" . $payload['amount'] .
                    "&extraData=" . $payload['extraData'] .
@@ -260,44 +244,35 @@ class CheckoutController extends Controller
         $expectedSignature = hash_hmac('sha256', $rawHash, $secretKey);
 
         if ($expectedSignature === $payload['signature']) {
-            // Chữ ký hợp lệ, tiếp tục xử lý
+            
             $orderIdFromMomo = $payload['orderId'];
             $resultCode = $payload['resultCode'];
             $transId = $payload['transId']; 
-            $amountPaid = $payload['amount']; // Số tiền thực tế đã thanh toán
+            $amountPaid = $payload['amount']; 
 
-            // Tìm đơn hàng trong DB của bạn
             $order = DB::table('tbl_order')->where('order_id', $orderIdFromMomo)->first();
 
             if ($order) {
                 if ($resultCode == 0) {
-                    // **Giao dịch thành công**
-                    // Cập nhật trạng thái đơn hàng (đảm bảo không cập nhật lại nếu đã thành công)
+                   
                     if ($order->order_status != 'Đã thanh toán') {
                         DB::table('tbl_order')
                             ->where('order_id', $orderIdFromMomo)
                             ->update([
                                 'order_status' => 'Đã thanh toán',
                                 'payment_status' => 'Đã thanh toán',
-                                'payment_method' => 'ATM MoMo', // Ghi rõ phương thức
-                                'momo_trans_id' => $transId, // Lưu mã giao dịch MoMo
-                                'amount_paid' => $amountPaid, // Lưu số tiền thực tế đã thanh toán
+                                'payment_method' => 'ATM MoMo', 
+                                'momo_trans_id' => $transId, 
+                                'amount_paid' => $amountPaid,
                                 'updated_at' => Carbon::now()
                             ]);
                         Log::info('MoMo IPN (ATM): Order ' . $orderIdFromMomo . ' updated to success.');
 
-                        // **Xóa giỏ hàng**
-                        // Cần logic để xóa giỏ hàng của khách hàng cụ thể.
-                        // Nếu bạn có customer_id trong bảng order:
-                        // $customerId = $order->customer_id; 
-                        // Cart::byCustomerId($customerId)->destroy(); // (Nếu thư viện Cart hỗ trợ)
-                        // Hoặc bạn có thể lưu một flag vào session để trang return xóa giỏ hàng:
-                        // Session::put('should_clear_cart', true); 
                     } else {
                         Log::info('MoMo IPN (ATM): Order ' . $orderIdFromMomo . ' already marked as paid. Skipping update.');
                     }
                 } else {
-                    // Giao dịch thất bại hoặc bị hủy
+                    
                     DB::table('tbl_order')
                         ->where('order_id', $orderIdFromMomo)
                         ->update([
@@ -308,25 +283,23 @@ class CheckoutController extends Controller
                         ]);
                     Log::info('MoMo IPN (ATM): Order ' . $orderIdFromMomo . ' updated to failed. Result code: ' . $resultCode);
                 }
-                // Trả về phản hồi cho MoMo
+                
                 return response()->json(['RspCode' => '00', 'Message' => 'Success']);
             } else {
                 Log::warning('MoMo IPN (ATM): Order ' . $orderIdFromMomo . ' not found in DB.');
                 return response()->json(['RspCode' => '01', 'Message' => 'Order not found']);
             }
         } else {
-            // Chữ ký không hợp lệ
+           
             Log::error('MoMo IPN (ATM): Invalid signature for Order ' . $payload['orderId']);
             return response()->json(['RspCode' => '97', 'Message' => 'Invalid signature']);
         }
     }
 
-    /**
-     * Xử lý Redirect URL từ MoMo (GET request)
-     */
+    
     public function orderSuccess(Request $request)
     {
-        // Log dữ liệu khi người dùng quay lại
+       
         Log::info('MoMo Redirect (ATM) Hit:', $request->all());
 
         $orderId = $request->input('orderId'); 
@@ -335,21 +308,21 @@ class CheckoutController extends Controller
             $order = DB::table('tbl_order')->where('order_id', $orderId)->first();
         }
 
-        if ($order && $order->payment_status == 'Đã thanh toán') { // Dựa vào trạng thái trong DB
+        if ($order && $order->payment_status == 'Đã thanh toán') {
             Session::flash('message', 'Đơn hàng của bạn đã được thanh toán thành công!');
-            // Hoặc bạn có thể gọi Cart::destroy() ở đây nếu nó an toàn và không gây lỗi.
+            
         } elseif ($order && $order->payment_status == 'Thanh toán thất bại') {
             Session::flash('error', 'Thanh toán đơn hàng thất bại. Vui lòng thử lại!');
         } else {
-            // Trường hợp này có thể do IPN chưa kịp cập nhật DB hoặc lỗi khác
+            
             Session::flash('info', 'Đơn hàng của bạn đang chờ xử lý hoặc có lỗi xảy ra. Vui lòng kiểm tra lại trạng thái đơn hàng.');
         }
 
-        // Load dữ liệu cho view
+        
         $category_product = DB::table('tbl_category_product')->where('category_status', '0')->orderby('category_id', 'desc')->get();
         $brand_product = DB::table('tbl_brand_product')->where('brand_status', '0')->orderby('brand_id', 'desc')->get();
         
-        return view('pages.checkout.handcash') // Hoặc view hiển thị trạng thái đơn hàng
+        return view('pages.checkout.handcash') 
             ->with('category_product', $category_product)
             ->with('brand_product', $brand_product)
             ->with('customer_name', Session::get('customer_name'));
@@ -365,13 +338,13 @@ class CheckoutController extends Controller
             'Content-Type: application/json',
             'Content-Length: ' . strlen($data)
         ));
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30); // Thêm timeout
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10); // Thêm connect timeout
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30); 
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10); 
 
         $result = curl_exec($ch);
         if (curl_errno($ch)) {
             Log::error('cURL error: ' . curl_error($ch));
-            return false; // Trả về false hoặc ném exception nếu có lỗi cURL
+            return false; 
         }
         curl_close($ch);
         return $result;
@@ -403,7 +376,7 @@ class CheckoutController extends Controller
                     ->where('tbl_order.order_id', $order_id)
                     ->first();
 
-    $order_details_list = DB::table('tbl_order_details') // <-- BIẾN NÀY CHỨA DANH SÁCH CHI TIẾT
+    $order_details_list = DB::table('tbl_order_details') 
                            ->where('order_id', $order_id)
                            ->get();
 
@@ -418,7 +391,7 @@ class CheckoutController extends Controller
 
     return view('admin.order.view_order')
                  ->with('order_info', $order_info)
-                 ->with('order_details_list', $order_details_list) // <-- BIẾN NÀY ĐƯỢC TRUYỀN
+                 ->with('order_details_list', $order_details_list)
                  ->with('total_price', $calculated_total_price);
 }
 
@@ -434,27 +407,27 @@ class CheckoutController extends Controller
     {
         $this->AuthLogin();
 
-        // 1. Lấy trạng thái mới từ form
+       
         $new_order_status = $request->input('order_status');
 
-        // 2. Cập nhật trạng thái đơn hàng trong cơ sở dữ liệu
+        
         try {
             DB::table('tbl_order')
                 ->where('order_id', $order_id)
                 ->update(['order_status' => $new_order_status]);
 
-            // Thiết lập thông báo thành công
+           
             Session::flash('message', 'Cập nhật trạng thái đơn hàng thành công!');
-            Session::flash('alert-type', 'success'); // Để hiển thị thông báo đẹp hơn (nếu bạn dùng SweetAlert/Toastr)
+            Session::flash('alert-type', 'success');
 
         } catch (\Exception $e) {
-            // Xử lý lỗi nếu có
+           
             Session::flash('message', 'Có lỗi xảy ra khi cập nhật trạng thái: ' . $e->getMessage());
             Session::flash('alert-type', 'error');
         }
 
-        // 3. Chuyển hướng người dùng trở lại trang chi tiết đơn hàng
-        return redirect()->back(); // Hoặc redirect()->route('admin.order.detail', ['order_id' => $order_id]);
+        
+        return redirect()->back(); 
     }
     public function showCustomerDetail($customer_id)
     {

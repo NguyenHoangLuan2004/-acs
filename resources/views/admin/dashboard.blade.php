@@ -112,7 +112,6 @@
     </div>
 </div>
 
-{{-- ... Các phần khác của dashboard.blade.php (bao gồm script Chart.js ở @push('scripts')) ... --}}
 
 {{-- Phần "Đơn hàng gần đây" --}}
 <div class="table-agile-info mt-4">
@@ -141,7 +140,7 @@
                         <th>Ngày đặt</th>
                         <th>Tổng tiền</th>
                         <th>Trạng thái</th>
-                        {{-- <th style="text-align: center;">Hành động</th> --}}
+                       
                     </tr>
                 </thead>
                 <tbody>
@@ -150,9 +149,9 @@
                         {{-- <td><label class="i-checks m-b-none"><input type="checkbox" name="post[]"><i></i></label></td> --}}
                         <td>#{{ $order->order_id }}</td>
                         <td>{{ $order->customer_name }}</td>
-                        {{-- Sử dụng updated_at nếu created_at bị lỗi --}}
+                        
                         <td>{{ $order->created_at ? date('d/m/Y', strtotime($order->created_at)) : 'N/A' }}</td> 
-                        {{-- order_total đã được làm sạch trong Controller --}}
+                        
                         <td>{{ number_format($order->order_total, 0, ',', '.') }} đ</td> 
                         <td>
                             <span class="badge {{
@@ -209,31 +208,23 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
       
-        const chartLabels = @json($chartLabels ?? []); // Nhãn ngày tháng
-        const chartSalesData = @json($chartSalesData ?? []); // Dữ liệu doanh số
+        const chartLabels = @json($chartLabels ?? []); 
+        const chartSalesData = @json($chartSalesData ?? []); 
      
 
         const salesData = {
-            labels: chartLabels, // Sử dụng dữ liệu nhãn động
+            labels: chartLabels, 
             datasets: [
                 {
                     label: 'Doanh số',
-                    data: chartSalesData, // Sử dụng dữ liệu doanh số động
+                    data: chartSalesData, 
                     backgroundColor: 'rgba(54, 162, 235, 0.6)',
                     borderColor: 'rgba(54, 162, 235, 1)',
                     borderWidth: 1,
                     type: 'bar',
                     order: 1
                 },
-                // {
-                //     label: 'Lợi nhuận',
-                //     data: chartProfitData,
-                //     backgroundColor: 'rgba(75, 192, 192, 0.6)',
-                //     borderColor: 'rgba(75, 192, 192, 1)',
-                //     borderWidth: 1,
-                //     type: 'bar',
-                //     order: 2
-                // }
+                
             ]
         };
 
@@ -241,20 +232,20 @@
             data: salesData,
             options: {
                 responsive: true,
-                maintainAspectRatio: false, // Để biểu đồ tự điều chỉnh kích thước theo div cha
+                maintainAspectRatio: false, 
                 scales: {
                     y: {
                         beginAtZero: true,
                         title: {
                             display: true,
-                            text: 'Số tiền (VNĐ)', // Đã đổi lại thành VNĐ
-                            color: '#000000' // Màu đen cho tiêu đề trục Y
+                            text: 'Số tiền (VNĐ)', 
+                            color: '#000000' 
                         },
                         ticks: {
-                            color: '#000000', // Màu đen cho các giá trị trên trục Y
+                            color: '#000000', 
                             callback: function(value) {
                                 if (value === null || isNaN(value)) return '0 VNĐ';
-                                // Định dạng số tiền thành "10.000 VNĐ"
+                                
                                 return value.toLocaleString('vi-VN', {maximumFractionDigits: 0}) + ' VNĐ';
                             },
                             
@@ -265,17 +256,17 @@
                         title: {
                             display: true,
                             text: 'Ngày',
-                            color: '#000000' // Màu đen cho tiêu đề trục X
+                            color: '#000000' 
                         },
                         ticks: {
-                            color: '#000000' // Màu đen cho các nhãn ngày trên trục X
+                            color: '#000000' 
                         }
                     }
                 },
                 plugins: {
                     legend: {
                         labels: {
-                            color: '#000000' // Màu đen cho nhãn chú giải (Doanh số, Lợi nhuận)
+                            color: '#000000' 
                         }
                     },
                     tooltip: {
@@ -286,7 +277,7 @@
                                     label += ': ';
                                 }
                                 if (context.parsed.y !== null) {
-                                    // Định dạng tooltip theo kiểu "10.000 VNĐ"
+                                    
                                     return label + context.parsed.y.toLocaleString('vi-VN', {maximumFractionDigits: 0}) + ' VNĐ';
                                 }
                                 return label;
@@ -297,7 +288,6 @@
             }
         };
 
-        // Khởi tạo biểu đồ Doanh số
         const salesChartCtx = document.getElementById('salesAndOrderChart');
         if (salesChartCtx) {
             new Chart(salesChartCtx, config);
