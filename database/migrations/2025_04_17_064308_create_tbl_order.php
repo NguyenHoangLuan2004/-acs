@@ -19,7 +19,7 @@ return new class extends Migration
             $table->integer('shipping_id')->unsigned();
             $table->integer('payment_id')->unsigned();
             $table->float('order_total');
-            $table->integer('order_status');
+            $table->string('order_status');
             $table->timestamps();
         });
     }

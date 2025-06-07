@@ -337,11 +337,6 @@ class CheckoutController extends Controller
 
         if ($order && $order->payment_status == 'Đã thanh toán') { // Dựa vào trạng thái trong DB
             Session::flash('message', 'Đơn hàng của bạn đã được thanh toán thành công!');
-            // Nếu bạn đã đặt flag để xóa giỏ hàng trong IPN:
-            // if (Session::has('should_clear_cart') && Session::get('should_clear_cart')) {
-            //     Cart::destroy();
-            //     Session::forget('should_clear_cart');
-            // }
             // Hoặc bạn có thể gọi Cart::destroy() ở đây nếu nó an toàn và không gây lỗi.
         } elseif ($order && $order->payment_status == 'Thanh toán thất bại') {
             Session::flash('error', 'Thanh toán đơn hàng thất bại. Vui lòng thử lại!');

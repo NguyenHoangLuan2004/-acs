@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('customer_email');
             $table->string('customer_password');
             $table->string('customer_phone');
+            $table->string('customer_birthday');
             $table->timestamps();
         });
     }

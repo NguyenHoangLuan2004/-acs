@@ -37,11 +37,11 @@
                 <table class="table table-striped b-t b-light">
                     <thead>
                         <tr>
-                            <th style="width:20px;">
+                            {{-- <th style="width:20px;">
                                 <label class="i-checks m-b-none">
                                     <input type="checkbox"><i></i>
                                 </label>
-                            </th>
+                            </th> --}}
                             <th>Tên danh mục</th>
                             <th>Hiển thị</th>
                             <th style="text-align: center;">Chỉnh sửa</th>
@@ -50,7 +50,7 @@
                     <tbody>
                         @foreach ($all_category_product as $key => $category_pro)
                             <tr>
-                                <td><label class="i-checks m-b-none"><input type="checkbox" name="post[]"><i></i></label>
+                                {{-- <td><label class="i-checks m-b-none"><input type="checkbox" name="post[]"><i></i></label> --}}
                                 </td>
                                 <td>{{ $category_pro->category_name }} </td>
                                 <td><span class="text-ellipsis">

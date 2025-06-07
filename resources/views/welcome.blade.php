@@ -288,7 +288,7 @@
 									</div>
 								</a>
 								<span>Miễn phí vận chuyển</span>
-								<p>Cho đơn hàng trên 300,000 VNĐ</p>
+								<p>Cho mọi đơn hàng</p>
 							</div>
 						</div>
 						
