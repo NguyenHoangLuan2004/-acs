@@ -41,7 +41,6 @@
                                     <input type="email" class="form-control" id="shipping_email" name="shipping_email" placeholder="example@email.com" required value="{{ old('shipping_email') }}">
                                 </div>
 
-                                {{-- CÁC DROPDOWN CHỌN ĐỊA CHỈ --}}
                                 <div class="col-md-4 mb-3">
                                     <label for="shipping_provinces" class="form-label fw-semibold" style="margin-top: 15px">Tỉnh / Thành phố</label>
                                     <select class="form-select" id="tinh" required>
@@ -62,7 +61,7 @@
                                         <option value="0">Chọn Phường Xã</option>
                                     </select>
                                 </div>
-                                {{-- HẾT CÁC DROPDOWN CHỌN ĐỊA CHỈ --}}
+                               
 
                                 <div class="col-md-6 mb-3">
                                     <label for="shipping_phone" class="form-label" style="margin-top: 15px">Số điện thoại</label>
@@ -136,21 +135,21 @@
 <script>
 $(document).ready(function() {
 
-    // Hàm gộp địa chỉ và tỉnh
+    
     function updateFinalAddressFields() {
         var detailAddress = $('#shipping_address_detail').val().trim();
         var phuongText = $('#phuong option:selected').text();
         var quanText = $('#quan option:selected').text();
         var tinhText = $('#tinh option:selected').text();
 
-        // GỘP shipping_address: địa chỉ chi tiết + phường + quận
+       
         let addressParts = [];
         if (detailAddress !== '') addressParts.push(detailAddress);
         if (phuongText && phuongText !== 'Chọn Phường Xã') addressParts.push(phuongText);
         if (quanText && quanText !== 'Chọn Quận Huyện') addressParts.push(quanText);
         $('#final_address').val(addressParts.join(', '));
 
-        // Gán Tỉnh/Thành phố vào shipping_provinces
+        
         if (tinhText && tinhText !== 'Chọn Tỉnh Thành') {
             $('#final_province').val(tinhText);
         } else {
@@ -158,13 +157,13 @@ $(document).ready(function() {
         }
     }
 
-    // Gọi khi input thay đổi
+    
     $('#tinh').change(updateFinalAddressFields);
     $('#quan').change(updateFinalAddressFields);
     $('#phuong').change(updateFinalAddressFields);
     $('#shipping_address_detail').on('input', updateFinalAddressFields);
 
-    // Load Tỉnh/Thành phố khi load trang
+    
     $.getJSON('https://esgoo.net/api-tinhthanh/1/0.htm', function(data_tinh){
         if (data_tinh.error == 0) {
             $("#tinh").html('<option value="0">Chọn Tỉnh Thành</option>');
@@ -172,7 +171,7 @@ $(document).ready(function() {
                 $("#tinh").append('<option value="'+val.id+'">'+val.full_name+'</option>');
             });
 
-            // Giữ lại giá trị sau khi validate lỗi
+            
             var oldTinh = '{{ old('tinh') }}';
             if (oldTinh && oldTinh != "0") {
                 $("#tinh").val(oldTinh).trigger('change');
@@ -182,7 +181,7 @@ $(document).ready(function() {
         }
     });
 
-    // Load Quận/Huyện khi chọn Tỉnh
+   
     $('#tinh').change(function() {
         var idtinh = $(this).val();
         if (idtinh == "0") {
@@ -210,7 +209,6 @@ $(document).ready(function() {
         });
     });
 
-    // Load Phường/Xã khi chọn Quận
     $('#quan').change(function() {
         var idquan = $(this).val();
         if (idquan == "0") {
@@ -235,7 +233,7 @@ $(document).ready(function() {
         });
     });
 
-    // Cập nhật lại address & province trước khi submit
+    
     $('form').submit(function() {
         updateFinalAddressFields();
     });

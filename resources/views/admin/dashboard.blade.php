@@ -130,11 +130,7 @@
             <table class="table table-striped b-t b-light">
                 <thead>
                     <tr>
-                        {{-- <th style="width:20px;">
-                            <label class="i-checks m-b-none">
-                                <input type="checkbox"><i></i>
-                            </label>
-                        </th> --}}
+                       
                         <th>Mã đơn</th>
                         <th>Tên khách đặt hàng</th>
                         <th>Ngày đặt</th>
@@ -146,7 +142,7 @@
                 <tbody>
                     @forelse($recent_orders ?? [] as $order)
                     <tr>
-                        {{-- <td><label class="i-checks m-b-none"><input type="checkbox" name="post[]"><i></i></label></td> --}}
+                        
                         <td>#{{ $order->order_id }}</td>
                         <td>{{ $order->customer_name }}</td>
                         
@@ -162,15 +158,6 @@
                                 {{ $order->order_status }}
                             </span>
                         </td>
-                        {{-- <td class="text-center">
-                            <a href="{{ URL::to('/view-order/' . $order->order_id) }}" class="text-success" title="Chi tiết" style="display: inline-block; width: 20px; text-align: center; margin-right: 5px;">
-                                <i class="fa fa-pencil-square-o"></i>
-                            </a>
-                            <a href="{{ URL::to('/delete-order/' . $order->order_id) }}" class="text-danger" title="Xoá" style="display: inline-block; width: 20px; text-align: center; margin-left: 5px;"
-                                onclick="return confirm('Bạn có chắc chắn muốn xoá đơn hàng này không?')">
-                                <i class="fa fa-times"></i>
-                            </a>
-                        </td> --}}
                     </tr>
                     @empty
                     <tr>

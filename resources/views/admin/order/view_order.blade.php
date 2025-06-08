@@ -108,7 +108,6 @@
                         <td class="text-right">
                             <form action="{{ url('/admin/order/update-status/' . $order_info->order_id) }}" method="POST" style="margin-bottom: 0;">
                                 @csrf
-                                {{-- Loại bỏ d-flex và justify-content-end ở đây để thử căn chỉnh bằng flexbox của td --}}
                                 <select name="order_status" id="order_status" class="form-control form-control-sm" onchange="this.form.submit();" style="display: inline-block; width: auto; max-width: 100%;"> {# Thêm display: inline-block và max-width: 100% #}
                                     @php
                                         $currentStatus = $order_info->order_status ?? 'Đang xử lý';
